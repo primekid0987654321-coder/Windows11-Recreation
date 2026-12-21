@@ -1,0 +1,4083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows 11 Recreation</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    background: url("assets/wallpaper.jpg") center center / cover no-repeat fixed;
+    color: white;
+}
+
+body {
+    background-color: #07569b;
+    background-image:
+        radial-gradient(ellipse at 65% 45%, #91d6f3 0%, transparent 40%),
+        radial-gradient(ellipse at 40% 65%, #1768bd 0%, transparent 60%),
+        linear-gradient(135deg, #071d52, #087cc0 55%, #0b285f);
+    color: white;
+}
+
+/* Desktop */
+
+.desktop {
+    position: absolute;
+    inset: 0 0 48px 0;
+    padding: 14px;
+}
+
+/* Desktop context menu */
+.desktop-context-menu {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    width: 190px;
+    padding: 5px;
+    background: #f5f5f5;
+    color: #222;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+}
+
+.desktop-context-menu.open {
+    display: block;
+}
+
+.desktop-context-menu button {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #222;
+    text-align: left;
+    cursor: pointer;
+}
+
+.desktop-context-menu button:hover {
+    background: #e1e9f5;
+}
+
+.wallpaper-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    background: rgba(0,0,0,0.45);
+    align-items: center;
+    justify-content: center;
+}
+
+.wallpaper-overlay.open {
+    display: flex;
+}
+
+.wallpaper-panel {
+    width: min(420px, calc(100vw - 30px));
+    padding: 22px;
+    background: #f5f6f8;
+    color: #222;
+    border-radius: 10px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+}
+
+.wallpaper-panel { max-height: calc(100vh - 30px); overflow-y: auto; }
+
+.wallpaper-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.wallpaper-choice {
+    height: 85px;
+    border: 2px solid transparent;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.wallpaper-choice:hover {
+    border-color: #1685df;
+}
+
+.wallpaper-close {
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.desktop-icons {
+    position: absolute;
+    inset: 0;
+}
+
+.desktop-icon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    touch-action: none;
+    user-select: none;
+}
+
+.desktop-icon * {
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+.desktop-icon {
+    width: 80px;
+    min-height: 75px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: white;
+    font-size: 12px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.desktop-icon:hover {
+    background: rgba(255,255,255,0.16);
+    border-color: rgba(255,255,255,0.25);
+}
+
+.icon-picture {
+    font-size: 30px;
+}
+
+/* Taskbar */
+
+.taskbar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 48px;
+    background: rgba(235, 242, 250, 0.94);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #222;
+    z-index: 10;
+}
+
+.taskbar > .start-logo {
+    position: absolute;
+    left: 6px;
+}
+
+.taskbar-centre {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.taskbar-button {
+    width: 38px;
+    height: 38px;
+    border: none;
+    background: transparent;
+    border-radius: 5px;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.taskbar-button:hover {
+    background: rgba(0,0,0,0.09);
+}
+
+.taskbar-centre .app-logo {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+}
+
+.app-context-menu {
+    width: 205px;
+}
+
+.start-logo {
+    color: #1685df;
+    font-size: 23px;
+}
+
+.taskbar-right {
+    position: absolute;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    text-align: right;
+}
+
+.system-tray {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.tray-button {
+    border: 0;
+    background: transparent;
+    border-radius: 5px;
+    min-width: 30px;
+    height: 34px;
+    cursor: pointer;
+    font-size: 17px;
+}
+
+.tray-button:hover {
+    background: rgba(0,0,0,0.09);
+}
+
+.tray-clock {
+    cursor: default;
+    line-height: 1.5;
+}
+
+.quick-settings-panel {
+    display: none;
+    position: fixed;
+    right: 12px;
+    bottom: 58px;
+    width: 310px;
+    padding: 18px;
+    background: #f3f6fa;
+    color: #20242a;
+    border: 1px solid #d4dce6;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    z-index: 1002;
+}
+
+.quick-settings-panel.open {
+    display: block;
+}
+
+.quick-settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+
+.quick-setting {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px;
+    border: 0;
+    border-radius: 7px;
+    background: #e1e6ed;
+    color: #20242a;
+    cursor: pointer;
+    text-align: left;
+}
+
+.quick-setting.active {
+    background: #0878d0;
+    color: white;
+}
+
+.quick-settings-slider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.quick-settings-slider input {
+    flex: 1;
+    cursor: pointer;
+}
+
+.quick-settings-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    font-size: 12px;
+}
+
+.quick-settings-footer button {
+    border: 0;
+    padding: 7px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+
+/* Windows Shortcut Mode indicator */
+.windows-mode-indicator {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: #d8eaff;
+    color: #145da0;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.windows-mode-indicator.active {
+    display: inline-flex;
+}
+
+/* Start menu */
+
+.start-menu {
+    display: none;
+    position: absolute;
+    bottom: 58px;
+    left: 6px;
+    transform: none;
+    width: min(520px, calc(100vw - 20px));
+    height: min(570px, calc(100vh - 75px));
+    background: rgba(245, 247, 251, 0.98);
+    color: #222;
+    border: 1px solid #d5dbe5;
+    border-radius: 9px;
+    padding: 24px;
+    z-index: 20;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.22);
+}
+
+.start-menu.open {
+    display: block;
+}
+
+.start-search {
+    width: 100%;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid #aebdce;
+    border-radius: 5px;
+    background: white;
+    font-size: 14px;
+}
+
+.start-heading {
+    margin-top: 25px;
+    margin-bottom: 15px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.start-apps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.start-app {
+    border: none;
+    background: transparent;
+    color: #222;
+    border-radius: 5px;
+    padding: 12px 3px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.start-app:hover {
+    background: #e1e8f2;
+}
+
+.start-app span {
+    display: block;
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.start-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 55px;
+    padding: 0 24px;
+    background: #e9edf3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 0 0 9px 9px;
+    font-size: 13px;
+}
+
+/* App windows */
+
+.app-window {
+    display: none;
+    position: absolute;
+    top: 12%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(650px, calc(100vw - 30px));
+    height: min(430px, calc(100vh - 100px));
+    background: #f8f9fb;
+    color: #222;
+    border: 1px solid #c8ced8;
+    border-radius: 7px;
+    z-index: 5;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    overflow: hidden;
+}
+
+.app-window.open {
+    display: block;
+}
+
+.window-titlebar {
+    height: 42px;
+    background: #edf1f6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 14px;
+    font-size: 13px;
+}
+
+.window-close {
+    width: 45px;
+    height: 42px;
+    border: none;
+    background: transparent;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.window-close:hover {
+    background: #e81123;
+    color: white;
+}
+
+.window-content {
+    padding: 20px;
+    height: calc(100% - 42px);
+    overflow: auto;
+}
+
+.notepad-area {
+    width: 100%;
+    height: 100%;
+    border: none;
+    resize: none;
+    outline: none;
+    font-family: Consolas, monospace;
+    font-size: 14px;
+    background: white;
+}
+
+.settings-item {
+    padding: 14px;
+    margin: 8px 0;
+    background: #edf1f6;
+    border-radius: 5px;
+}
+
+/* Small screens */
+
+@media (max-width: 500px) {
+    .taskbar-right {
+        display: none;
+    }
+
+    .start-menu {
+        padding: 15px;
+    }
+}
+
+.browser-tabs {
+    display:flex;
+    align-items:center;
+    gap:5px;
+    height:38px;
+    padding:4px 8px 0;
+    background:#e5e8ef;
+    overflow-x:auto;
+}
+.browser-tab {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:90px;
+    max-width:190px;
+    height:32px;
+    padding:0 10px;
+    border:0;
+    border-radius:8px 8px 0 0;
+    background:#d9dde6;
+    color:#333;
+    cursor:pointer;
+    font-size:12px;
+}
+.browser-tab.active {
+    background:#f1f3f7;
+}
+.browser-tab-title {
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+    flex:1;
+}
+.browser-tab-close {
+    border:0;
+    background:transparent;
+    border-radius:4px;
+    cursor:pointer;
+    padding:2px 5px;
+}
+.browser-tab-close:hover {
+    background:#c8ccd5;
+}
+.browser-new-tab {
+    border:0;
+    background:transparent;
+    border-radius:6px;
+    width:30px;
+    height:28px;
+    font-size:20px;
+    cursor:pointer;
+}
+.browser-new-tab:hover {
+    background:#d0d5df;
+}
+.browser-toolbar {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:8px;
+    height:52px;
+    background:#f1f3f7;
+}
+.browser-toolbar button {
+    border:0;
+    background:transparent;
+    padding:8px;
+    cursor:pointer;
+    font-size:18px;
+}
+.browser-address {
+    flex:1;
+    min-width:0;
+    height:35px;
+    border:1px solid #ccc;
+    border-radius:18px;
+    padding:0 12px;
+}
+.browser-frame {
+    width:100%;
+    height:calc(100% - 132px);
+    border:0;
+    background:white;
+}
+
+
+
+/* Google-inspired search results page */
+.search-results-page {
+    background: #fff;
+    color: #202124;
+    min-height: 100%;
+    padding: 18px 5%;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+.search-results-top {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.search-results-logo {
+    font-size: 29px;
+    font-weight: 600;
+    letter-spacing: -2px;
+    white-space: nowrap;
+}
+
+.search-results-query {
+    width: min(620px, 100%);
+    height: 42px;
+    border: 1px solid #dfe1e5;
+    border-radius: 24px;
+    padding: 0 18px;
+    font-size: 15px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.search-results-query:focus {
+    box-shadow: 0 1px 6px rgba(32,33,36,.2);
+}
+
+.search-results-tabs {
+    display: flex;
+    gap: 25px;
+    border-bottom: 1px solid #dadce0;
+    margin-bottom: 22px;
+    color: #5f6368;
+    font-size: 13px;
+}
+
+.search-results-tabs button {
+    border: 0;
+    background: transparent;
+    color: #5f6368;
+    padding: 0 2px 12px;
+    margin-bottom: -1px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.search-results-tabs button:hover,
+.search-results-tabs button.active {
+    color: #1a73e8;
+}
+
+.search-results-tabs button.active {
+    border-bottom: 3px solid #1a73e8;
+    padding-bottom: 9px;
+}
+
+.search-image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+    max-width: 900px;
+}
+
+.search-image-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #202124;
+    text-decoration: none;
+    font-size: 12px;
+    overflow: hidden;
+}
+
+.search-image-card img {
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+    border-radius: 9px;
+    background: #f1f3f4;
+}
+
+.search-image-card:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+    .search-results-tabs { gap: 17px; overflow-x: auto; }
+    .search-image-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.search-result-card {
+    max-width: 680px;
+    padding: 0 0 23px;
+    margin-bottom: 20px;
+}
+
+.search-result-site {
+    color: #202124;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    margin-bottom: 5px;
+}
+
+.search-result-url {
+    color: #188038;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    margin-bottom: 7px;
+}
+
+.search-result-link {
+    display: block;
+    color: #1a0dab;
+    text-decoration: none;
+    font-size: 19px;
+    line-height: 1.35;
+    margin-bottom: 5px;
+}
+
+.search-result-link:hover {
+    text-decoration: underline;
+}
+
+.search-result-description {
+    color: #4d5156;
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .search-results-page {
+        padding: 14px;
+    }
+    .search-results-top {
+        gap: 12px;
+    }
+    .search-results-tabs {
+        gap: 17px;
+    }
+    .search-result-link {
+        font-size: 17px;
+    }
+}
+
+
+.search-result-toggle {
+    display: block;
+    margin-top: 9px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: #1a73e8;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+}
+
+.search-result-toggle:hover {
+    text-decoration: underline;
+}
+
+/* Google-inspired Edge search homepage */
+.google-home {
+    min-height: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    background: #fff;
+    color: #202124;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    padding: 30px 18px;
+}
+.google-logo {
+    font-size: clamp(48px, 8vw, 76px);
+    font-weight: 600;
+    letter-spacing: -5px;
+    margin-bottom: 28px;
+}
+.google-search-form {
+    width: min(580px, 95%);
+}
+.google-search-box {
+    height: 48px;
+    border: 1px solid #dfe1e5;
+    border-radius: 28px;
+    display: flex;
+    align-items: center;
+    padding: 0 17px;
+    gap: 12px;
+    box-shadow: 0 1px 5px rgba(32,33,36,.12);
+}
+.google-search-box:hover,
+.google-search-box:focus-within {
+    box-shadow: 0 1px 7px rgba(32,33,36,.25);
+}
+.google-search-box input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    font-size: 16px;
+    min-width: 0;
+    background: transparent;
+    color: #202124;
+}
+.google-search-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 28px;
+}
+.google-search-buttons button {
+    background: #f8f9fa;
+    border: 1px solid #f8f9fa;
+    border-radius: 4px;
+    padding: 10px 17px;
+    color: #3c4043;
+    cursor: pointer;
+    font-size: 14px;
+}
+.google-search-buttons button:hover {
+    border-color: #dadce0;
+}
+.google-home-note {
+    color: #70757a;
+    font-size: 13px;
+    margin-top: 28px;
+}
+
+
+.browser-fullscreen-btn {
+    border-radius: 6px;
+    min-width: 34px;
+}
+.browser-fullscreen-btn:hover {
+    background: #dce3ed;
+}
+
+
+/* Windows-style application logos */
+.app-logo {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+.icon-picture .app-logo {
+    width: 48px;
+    height: 48px;
+}
+.start-app .app-logo {
+    width: 27px;
+    height: 27px;
+}
+.taskbar-button .app-logo {
+    width: 25px;
+    height: 25px;
+}
+.window-titlebar .app-logo {
+    width: 22px;
+    height: 22px;
+    margin-right: 5px;
+}
+
+
+/* File Explorer design */
+.explorer-window {
+    width: min(900px, calc(100vw - 30px));
+    height: min(570px, calc(100vh - 100px));
+}
+.explorer-layout {
+    display: flex;
+    height: calc(100% - 42px);
+    background: #fff;
+    overflow: hidden;
+}
+.explorer-sidebar {
+    width: 185px;
+    flex-shrink: 0;
+    background: #f5f6f8;
+    border-right: 1px solid #e4e5e8;
+    padding: 12px 9px;
+    overflow-y: auto;
+}
+.explorer-nav {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    padding: 10px;
+    border-radius: 6px;
+    margin: 2px 0;
+    cursor: pointer;
+    color: #252525;
+    font-size: 13px;
+}
+.explorer-nav:hover, .explorer-nav.active {
+    background: #e4eaf4;
+}
+.explorer-nav-heading {
+    font-size: 11px;
+    color: #777;
+    margin: 18px 9px 7px;
+}
+.explorer-main {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 18px;
+    overflow-y: auto;
+}
+.explorer-toolbar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eee;
+}
+.explorer-toolbar button {
+    border: 0;
+    background: #f4f5f7;
+    border-radius: 5px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 12px;
+}
+.explorer-toolbar button:hover {
+    background: #e5e9f0;
+}
+.explorer-address {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0;
+    font-size: 13px;
+}
+.explorer-address div {
+    flex: 1;
+    background: #f5f6f8;
+    padding: 9px;
+    border-radius: 5px;
+}
+.explorer-address input {
+    width: 180px;
+    max-width: 35%;
+    padding: 9px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+.explorer-main h2 {
+    font-size: 22px;
+    margin: 18px 0;
+}
+.explorer-subheading {
+    font-size: 13px;
+    font-weight: 600;
+}
+.explorer-folder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+.explorer-folder-grid button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 10px;
+    background: white;
+    border: 1px solid #e6e7ea;
+    border-radius: 7px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 21px;
+}
+.explorer-folder-grid button span {
+    font-size: 12px;
+}
+.explorer-folder-grid button:hover {
+    background: #f1f5fb;
+    border-color: #b9cbe5;
+}
+.explorer-recent {
+    margin-top: 28px;
+    border-top: 1px solid #eee;
+}
+.explorer-recent h3 {
+    font-size: 15px;
+}
+.explorer-recent p {
+    font-size: 12px;
+    color: #777;
+}
+@media (max-width: 600px) {
+    .explorer-sidebar { width: 125px; }
+    .explorer-main { padding: 10px; }
+    .explorer-address { flex-wrap: wrap; }
+}
+\n
+.explorer-address button,
+.explorer-address button:hover {
+    cursor: pointer !important;
+}
+
+
+.explorer-window-controls {
+    display: flex;
+    height: 42px;
+}
+.explorer-window-controls button {
+    width: 45px;
+    height: 42px;
+    border: none;
+    background: transparent;
+    font-size: 17px;
+    cursor: pointer;
+}
+.explorer-window-controls button:hover {
+    background: #dce3ec;
+}
+.explorer-window-controls .window-close:hover {
+    background: #e81123;
+    color: white;
+}
+.explorer-window.explorer-maximised {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: calc(100vh - 48px) !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    z-index: 1000 !important;
+}
+
+
+#browser.browser-maximised,
+#codeStudio.browser-maximised,
+#suggestions.browser-maximised {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: calc(100vh - 48px) !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    z-index: 1000 !important;
+}
+
+
+/* Windows 11 File Explorer visual upgrade */
+
+.explorer-window {
+    background: #ffffff;
+    border: 1px solid #d5d9df;
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.18);
+}
+
+.explorer-window > .window-titlebar {
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    color: #202020;
+}
+
+.explorer-layout {
+    height: calc(100% - 42px);
+    background: #ffffff;
+}
+
+.explorer-sidebar {
+    width: 205px;
+    background: #f7f8fa;
+    border-right: 1px solid #e5e7eb;
+    padding: 12px 8px;
+}
+
+.explorer-nav {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 8px 12px;
+    margin: 2px 0;
+    border-radius: 5px;
+    color: #252525;
+    font-size: 13px;
+    font-weight: 400;
+    transition: background 0.12s ease;
+}
+
+.explorer-nav:hover {
+    background: #e9edf3;
+}
+
+.explorer-nav.active {
+    background: #e5eaf2;
+    outline: 1px solid #dce2eb;
+}
+
+.explorer-nav-heading {
+    margin: 20px 10px 8px;
+    color: #777e88;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+.explorer-main {
+    padding: 0 22px 20px;
+    background: #ffffff;
+}
+
+.explorer-toolbar {
+    min-height: 54px;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 0;
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.explorer-toolbar button {
+    min-height: 34px;
+    padding: 7px 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    color: #252525;
+    font-size: 12px;
+}
+
+.explorer-toolbar button:hover {
+    background: #f0f2f5;
+    border-color: #e5e7eb;
+}
+
+.explorer-toolbar button:first-child {
+    background: #f4f6f9;
+    border-color: #e5e7eb;
+}
+
+.explorer-address {
+    min-height: 38px;
+    gap: 8px;
+    margin: 12px 0 18px;
+}
+
+.explorer-address > button {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #444;
+    font-size: 17px;
+}
+
+.explorer-address > button:hover {
+    background: #f0f2f5;
+}
+
+.explorer-address div {
+    min-width: 0;
+    min-height: 35px;
+    display: flex;
+    align-items: center;
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    padding: 7px 12px;
+    color: #333;
+}
+
+.explorer-address input {
+    height: 35px;
+    width: 220px;
+    max-width: 35%;
+    padding: 7px 12px;
+    border: 1px solid #e0e3e8;
+    border-radius: 5px;
+    background: #f7f8fa;
+    color: #222;
+    font-size: 12px;
+    outline: none;
+}
+
+.explorer-address input:focus {
+    background: #ffffff;
+    border-color: #6a9de8;
+}
+
+.explorer-main h2 {
+    margin: 12px 0 20px;
+    color: #202020;
+    font-size: 23px;
+    font-weight: 600;
+}
+
+.explorer-subheading {
+    margin-bottom: 12px;
+    color: #333;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.explorer-folder-grid {
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 9px;
+    margin-top: 10px;
+}
+
+.explorer-folder-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.explorer-folder-grid button {
+    min-height: 42px;
+    min-width: 125px;
+    padding: 9px 15px;
+    justify-content: flex-start;
+    gap: 0;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    color: #292929;
+    font-size: 12px;
+    transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.explorer-folder-grid button span {
+    color: #292929;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.explorer-folder-grid button:hover {
+    background: #f5f8fc;
+    border-color: #cbd9ec;
+}
+
+.explorer-recent {
+    margin-top: 30px;
+    padding-top: 16px;
+    border-top: 1px solid #e8e8e8;
+}
+
+.explorer-recent h3 {
+    margin: 0 0 14px;
+    color: #252525;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.explorer-recent p {
+    color: #777e88;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .explorer-sidebar {
+        width: 125px;
+    }
+
+    .explorer-main {
+        padding: 0 10px 15px;
+    }
+
+    .explorer-folder-grid {
+        grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    }
+}
+
+
+/* Compact horizontal folder names */
+.explorer-folder-grid button span {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.explorer-folder-grid button:hover {
+    background: #f1f5fa;
+    border-color: #cbd9ec;
+}
+\n
+/* Vertical folder name list */
+.explorer-folder-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 2px !important;
+    margin-top: 10px;
+}
+
+.explorer-folder-grid button {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 34px !important;
+    padding: 6px 12px !important;
+    gap: 0 !important;
+    border: 1px solid transparent !important;
+    border-radius: 4px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 0 !important;
+    text-align: left !important;
+}
+
+.explorer-folder-grid button span {
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    color: #252525 !important;
+}
+
+.explorer-folder-grid button:hover {
+    background: #f0f2f5 !important;
+    border-color: #e5e7eb !important;
+}
+\n
+/* Individual folder outlines */
+.explorer-folder-grid button {
+    border: 1px solid #d6dce5 !important;
+    border-radius: 5px !important;
+    background: #ffffff !important;
+    margin-bottom: 3px;
+}
+
+.explorer-folder-grid button:hover {
+    background: #f1f5fa !important;
+    border-color: #9eb6d5 !important;
+}
+\n
+/* Permanent subtle lines between folders */
+.explorer-folder-grid button {
+    border: none !important;
+    border-bottom: 1px solid #e5e5e5 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    margin: 0 !important;
+}
+
+.explorer-folder-grid button:hover {
+    background: #f3f5f7 !important;
+}
+\n
+/* Explorer size shown at the far right */
+.explorer-folder-grid button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+}
+
+.explorer-folder-grid button > span:first-of-type {
+    flex: 1 !important;
+    text-align: left !important;
+}
+
+.explorer-folder-grid button .explorer-item-size {
+    flex: 0 0 auto !important;
+    margin-left: 20px !important;
+    font-size: 12px !important;
+    color: #777f89 !important;
+    font-weight: 400 !important;
+    text-align: right !important;
+}
+
+
+/* Folder creation date */
+.explorer-folder-grid button .explorer-item-created {
+    flex: 0 0 125px !important;
+    margin-left: 18px !important;
+    font-size: 12px !important;
+    color: #777f89 !important;
+    font-weight: 400 !important;
+    text-align: right !important;
+}
+\n
+.windows-mode-indicator {
+    border: 1px solid #b7d4f3;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.windows-mode-indicator:hover {
+    background: #c5e0ff;
+}
+
+body.windows-shortcut-mode {
+    user-select: none;
+}
+
+body.windows-shortcut-mode input,
+body.windows-shortcut-mode textarea {
+    user-select: text;
+}
+
+
+.store-content {
+    padding: 22px;
+    height: calc(100% - 45px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    background: #f5f7fb;
+}
+.store-content h2 { margin-top: 0; }
+#storeSearch {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd2dc;
+    border-radius: 6px;
+    margin-bottom: 14px;
+}
+.store-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+.store-nav button {
+    border: 1px solid #ccd2dc;
+    background: white;
+    border-radius: 5px;
+    padding: 8px 13px;
+    cursor: pointer;
+}
+.store-card {
+    background: white;
+    border: 1px solid #e0e3e9;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+}
+.store-card button {
+    padding: 7px 16px;
+    border: 0;
+    border-radius: 5px;
+    background: #1769d2;
+    color: white;
+    cursor: pointer;
+}
+.store-card p { color: #555; font-size: 13px; }
+
+.app-icon-choice {
+    display:flex !important;
+    align-items:center;
+    gap:10px;
+    min-height:44px;
+}
+.app-icon-choice img {
+    width:28px;
+    height:28px;
+    object-fit:contain;
+    flex-shrink:0;
+}
+\n
+/* Suggestions app redesign */
+#suggestions .suggestions-content {
+    box-sizing: border-box;
+    height: calc(100% - 42px);
+    overflow-y: auto;
+    padding: 34px;
+    background: #f3f6fb;
+    color: #202124;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+#suggestions .suggestions-hero {
+    max-width: 760px;
+    margin: 0 auto 25px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+#suggestions .suggestions-hero-icon {
+    width: 66px;
+    height: 66px;
+    flex: 0 0 66px;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    background: #e1edff;
+    font-size: 34px;
+}
+
+#suggestions .suggestions-eyebrow {
+    color: #2867bd;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+#suggestions .suggestions-hero h1 {
+    margin: 5px 0 6px;
+    font-size: 28px;
+    font-weight: 650;
+}
+
+#suggestions .suggestions-hero p {
+    margin: 0;
+    color: #606875;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#suggestions .suggestions-card {
+    box-sizing: border-box;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 26px;
+    border: 1px solid #e1e6ee;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(30, 55, 90, .06);
+}
+
+#suggestions .suggestions-card-heading {
+    margin-bottom: 23px;
+}
+
+#suggestions .suggestions-card-heading h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 650;
+}
+
+#suggestions .suggestions-card-heading p {
+    margin: 0;
+    color: #707987;
+    font-size: 13px;
+}
+
+#suggestions .suggestions-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+#suggestions .suggestions-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#suggestions .suggestions-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #303846;
+}
+
+#suggestions .suggestions-field input,
+#suggestions .suggestions-field select,
+#suggestions .suggestions-field textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #cbd3df;
+    border-radius: 7px;
+    outline: none;
+    background: #fff;
+    color: #202124;
+    font: 14px "Segoe UI", Arial, sans-serif;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+#suggestions .suggestions-field input,
+#suggestions .suggestions-field select {
+    min-height: 44px;
+}
+
+#suggestions .suggestions-field textarea {
+    min-height: 145px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+#suggestions .suggestions-field input:focus,
+#suggestions .suggestions-field select:focus,
+#suggestions .suggestions-field textarea:focus {
+    border-color: #2878d0;
+    box-shadow: 0 0 0 3px rgba(40, 120, 208, .13);
+}
+
+#suggestions .suggestions-field small {
+    color: #7b8491;
+    font-size: 11px;
+}
+
+#suggestions .suggestions-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 3px;
+    color: #737d8a;
+    font-size: 12px;
+}
+
+#suggestions .suggestions-required {
+    color: #d34b4b;
+}
+
+#suggestions .suggestions-submit {
+    min-height: 43px;
+    padding: 0 19px;
+    border: 0;
+    border-radius: 7px;
+    background: #1769c2;
+    color: white;
+    font: 600 13px "Segoe UI", Arial, sans-serif;
+    cursor: pointer;
+    transition: background .15s, transform .15s, box-shadow .15s;
+}
+
+#suggestions .suggestions-submit:hover {
+    background: #0f57a8;
+    box-shadow: 0 3px 9px rgba(23, 105, 194, .2);
+}
+
+#suggestions .suggestions-submit:active {
+    transform: scale(.98);
+}
+
+#suggestions .suggestions-submit span {
+    margin-left: 8px;
+    font-size: 17px;
+}
+
+#suggestions .suggestion-status {
+    margin: 0;
+    font-size: 13px;
+}
+
+#suggestions .suggestions-footer-note {
+    max-width: 760px;
+    margin: 17px auto 0;
+    color: #7a8491;
+    text-align: center;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    #suggestions .suggestions-content {
+        padding: 20px 14px;
+    }
+
+    #suggestions .suggestions-hero {
+        align-items: flex-start;
+        gap: 13px;
+    }
+
+    #suggestions .suggestions-hero-icon {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
+        border-radius: 13px;
+        font-size: 25px;
+    }
+
+    #suggestions .suggestions-hero h1 {
+        font-size: 23px;
+    }
+
+    #suggestions .suggestions-card {
+        padding: 19px 15px;
+    }
+
+    #suggestions .suggestions-form-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #suggestions .suggestions-submit {
+        width: 100%;
+    }
+}
+
+\n
+/* Suggestions window sizing and scrolling fix */
+#suggestions.open {
+    display: flex;
+    flex-direction: column;
+}
+
+#suggestions > .window-titlebar {
+    flex: 0 0 42px;
+}
+
+#suggestions .suggestions-window-controls {
+    display: flex;
+    height: 42px;
+    flex-shrink: 0;
+}
+
+#suggestions .suggestions-window-controls button:not(.window-close) {
+    width: 45px;
+    height: 42px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#suggestions .suggestions-window-controls button:not(.window-close):hover {
+    background: #dce5f1;
+}
+
+#suggestions .suggestions-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="desktop" id="desktop">
+    <div class="desktop-icons">
+        <div class="desktop-icon" data-app="explorer" ondblclick="openApp('explorer')">
+            <span class="icon-picture"><img class="app-logo" src="assets/icons/file-explorer.svg" alt=""></span>
+            <span>File Explorer</span>
+        </div>
+
+        <div class="desktop-icon" data-app="notepad" ondblclick="openApp('notepad')">
+            <span class="icon-picture"><img class="app-logo" src="assets/icons/notepad.svg" alt=""></span>
+            <span>Notepad</span>
+        </div>
+
+        <div class="desktop-icon" data-app="settings" ondblclick="openApp('settings')">
+            <span class="icon-picture"><img class="app-logo" src="assets/icons/settings.svg" alt=""></span>
+            <span>Settings</span>
+        </div>
+        <div class="desktop-icon" data-app="browser" ondblclick="openApp('browser')">
+            <span class="icon-picture"><img class="app-logo" src="assets/icons/edge.svg" alt=""></span>
+            <span>Microsoft Edge</span>
+        </div>
+
+        <div class="desktop-icon" data-app="recycleBin" ondblclick="openRecycleBin()">
+            <span class="icon-picture"><img class="app-logo" src="assets/icons/recycle-bin.svg" alt=""></span>
+            <span>Recycle Bin</span>
+        </div>
+
+        <div class="desktop-icon" data-app="codeStudio" ondblclick="openApp('codeStudio')">
+            <span class="icon-picture"><img class="app-logo" src="assets/icons/code-studio.svg" alt=""></span>
+            <span>Code Studio</span>
+        </div>
+
+        <div class="desktop-icon" data-app="suggestions" ondblclick="openApp('suggestions')">
+            <span class="icon-picture"><img class="app-logo" src="assets/icons/suggestions.svg" alt=""></span>
+            <span>Suggestions</span>
+        </div>
+    </div>
+</div>
+
+<div class="desktop-context-menu" id="desktopContextMenu">
+    <button type="button" onclick="openWallpaperChooser()">Change background</button>
+</div>
+
+<div class="desktop-context-menu app-context-menu" id="appContextMenu">
+    <button type="button" id="appPinOption" onclick="toggleAppPin()">Pin to taskbar</button>
+    <button type="button" onclick="chooseAppIcon()">Change app icon</button>
+    <button type="button" onclick="restoreAppIcon()">Restore original icon</button>
+</div>
+
+<div class="desktop-context-menu app-context-menu" id="builtInIconMenu"
+     style="width:230px;max-height:400px;overflow-y:auto;">
+    <div id="builtInIconHeading" style="padding:8px 12px;font-size:12px;opacity:.7;"></div>
+    <div id="builtInIconChoices"></div>
+    <button type="button" onclick="chooseCustomAppIcon()">Choose an image file...</button>
+</div>
+
+<input type="file" id="appIconFile" accept="image/*" hidden>
+
+<div class="wallpaper-overlay" id="wallpaperOverlay">
+    <div class="wallpaper-panel">
+        <h2>Choose a background</h2>
+        <p>Select a wallpaper for your desktop.</p>
+        <div class="wallpaper-options">
+            <button class="wallpaper-choice" style="background-image:url('assets/wallpaper.jpg');background-size:cover;background-position:center center;background-repeat:no-repeat;" onclick="resetDesktopWallpaper()" title="Original background"></button>
+            <button class="wallpaper-choice" style="background-image:url('assets/wallpapers/windows-xp-bliss.bmp');background-size:cover;background-position:center;background-repeat:no-repeat;" onclick="setDesktopWallpaper('assets/wallpapers/windows-xp-bliss.bmp')" title="Windows XP Bliss"></button>
+            <button class="wallpaper-choice" style="background-image:url('assets/wallpapers/windows-7.jpg');background-size:cover;background-position:center;background-repeat:no-repeat;" onclick="setDesktopWallpaper('assets/wallpapers/windows-7.jpg')" title="Windows 7"></button>
+            <button class="wallpaper-choice" style="background-image:url('assets/wallpapers/windows-8-1.jpg');background-size:cover;background-position:center;background-repeat:no-repeat;" onclick="setDesktopWallpaper('assets/wallpapers/windows-8-1.jpg')" title="Windows 8.1"></button>
+            <button class="wallpaper-choice" style="background-image:url('assets/wallpapers/windows-10.jpg');background-size:cover;background-position:center;background-repeat:no-repeat;" onclick="setDesktopWallpaper('assets/wallpapers/windows-10.jpg')" title="Windows 10"></button>
+            <button class="wallpaper-choice" style="background-image:url('assets/wallpapers/windows-11.jpg');background-size:cover;background-position:center;background-repeat:no-repeat;" onclick="setDesktopWallpaper('assets/wallpapers/windows-11.jpg')" title="Windows 11"></button>
+        </div>
+        <button class="wallpaper-close" onclick="closeWallpaperChooser()">Close</button>
+    </div>
+</div>
+
+<!-- Start menu -->
+
+<div class="start-menu" id="startMenu">
+    <input class="start-search" placeholder="Search for apps, settings and documents">
+
+    <div class="start-heading">Pinned</div>
+
+    <div class="start-apps">
+        <button class="start-app" onclick="openApp('explorer')">
+            <span><img class="app-logo" src="assets/icons/file-explorer.svg" alt=""></span>Explorer
+        </button>
+
+        <button class="start-app" onclick="openApp('notepad')">
+            <span><img class="app-logo" src="assets/icons/notepad.svg" alt=""></span>Notepad
+        </button>
+
+        <button class="start-app" onclick="openApp('settings')">
+            <span><img class="app-logo" src="assets/icons/settings.svg" alt=""></span>Settings
+        </button>
+
+        <button class="start-app" id="calculatorStartShortcut" onclick="openApp('calculator')">
+            <span><img class="app-logo" src="assets/icons/calculator.svg" alt=""></span>Calculator
+        </button>
+
+        <button class="start-app" onclick="openApp('microsoftStore')">
+            <span>🛍️</span>Microsoft Store
+        </button>
+
+        <button class="start-app" onclick="openApp('suggestions')">
+            <span><img class="app-logo" src="assets/icons/suggestions.svg" alt=""></span>Suggestions
+        </button>
+    </div>
+
+    <div class="start-heading">Recommended</div>
+    <p style="font-size:13px;color:#666;">Your recently opened files will appear here.</p>
+
+    <div class="start-bottom">
+        <span>👤 User</span>
+        <span>⏻</span>
+    </div>
+</div>
+
+
+<!-- Microsoft Store -->
+<div class="app-window" id="microsoftStore">
+    <div class="window-titlebar">
+        <span>🛍️ Microsoft Store</span>
+        <button class="window-close" onclick="closeApp('microsoftStore')">×</button>
+    </div>
+    <div class="store-content">
+        <h2>Welcome to Microsoft Store</h2>
+        <input id="storeSearch" placeholder="Search apps and games..."
+            oninput="storeRender()">
+        <div class="store-nav">
+            <button onclick="storeSetCategory('All')">Home</button>
+            <button onclick="storeSetCategory('Apps')">Apps</button>
+            <button onclick="storeSetCategory('Games')">Games</button>
+            <button onclick="storeSetCategory('Installed')">Installed</button>
+        </div>
+        <div id="storeCatalogue"></div>
+    </div>
+</div>
+<!-- Suggestions -->
+
+<div class="app-window" id="suggestions">
+    <div class="window-titlebar">
+        <span><img class="app-logo" src="assets/icons/suggestions.svg" alt=""> Suggestions</span>
+        <div class="suggestions-window-controls">
+            <button type="button" id="suggestionsMaximise"
+                onclick="suggestionsToggleFullscreen()" title="Maximise">□</button>
+            <button class="window-close" onclick="closeApp('suggestions')">×</button>
+        </div>
+    </div>
+
+    <div class="suggestions-content">
+        <div class="suggestions-hero">
+            <div class="suggestions-hero-icon">💡</div>
+            <div>
+                <span class="suggestions-eyebrow">HELP MAKE WINDOWS BETTER</span>
+                <h1>Share your ideas</h1>
+                <p>Have an idea, spotted a bug, or thought of something new? We'd love to hear from you.</p>
+            </div>
+        </div>
+
+        <div class="suggestions-card">
+            <div class="suggestions-card-heading">
+                <h2>Submit a suggestion</h2>
+                <p>Tell us what you'd like to see in a future update.</p>
+            </div>
+
+            <form id="suggestionsForm" onsubmit="submitSuggestion(event)"
+                  class="suggestions-form">
+
+                <div class="suggestions-field">
+                    <label for="suggestionTitle">Suggestion title</label>
+                    <input id="suggestionTitle" maxlength="100" required
+                           placeholder="e.g. Add a music player">
+                    <small>Keep it short and descriptive.</small>
+                </div>
+
+                <div class="suggestions-field">
+                    <label for="suggestionCategory">Category</label>
+                    <select id="suggestionCategory">
+                        <option>New app</option>
+                        <option>New feature</option>
+                        <option>Design</option>
+                        <option>Bug report</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="suggestions-field">
+                    <label for="suggestionDescription">Describe your idea</label>
+                    <textarea id="suggestionDescription" maxlength="2000" required
+                              placeholder="Explain how your idea would work and how it could improve the experience..."></textarea>
+                    <small>Maximum 2,000 characters.</small>
+                </div>
+
+                <div class="suggestions-form-footer">
+                    <span> <span class="suggestions-required">*</span> Required fields</span>
+                    <button type="submit" class="suggestions-submit">
+                        Send suggestion <span>→</span>
+                    </button>
+                </div>
+
+                <p id="suggestionStatus" class="suggestion-status" role="status"></p>
+            </form>
+        </div>
+
+        <p class="suggestions-footer-note">Thanks for helping us improve this experience.</p>
+    </div>
+</div>
+
+<!-- File Explorer -->
+
+<div class="app-window explorer-window" id="explorer">
+    <div class="window-titlebar">
+        <span><img class="app-logo" src="assets/icons/file-explorer.svg" alt=""> File Explorer</span>
+        <div class="explorer-window-controls">
+            <button type="button" id="explorerMaximise"
+                onclick="explorerToggleMaximise()" title="Maximise">□</button>
+            <button class="window-close" onclick="closeApp('explorer')">×</button>
+        </div>
+    </div>
+
+    <div class="explorer-layout">
+        <aside class="explorer-sidebar">
+            <button class="explorer-nav active" onclick="explorerNavigate('Home', this)">🏠 Home</button>
+            <button class="explorer-nav" onclick="explorerNavigate('Gallery', this)">🖼️ Gallery</button>
+            <div class="explorer-nav-heading">Quick access</div>
+            <button class="explorer-nav" onclick="explorerNavigate('Desktop', this)">🖥️ Desktop</button>
+            <button class="explorer-nav" onclick="explorerNavigate('Downloads', this)">⬇️ Downloads</button>
+            <button class="explorer-nav" onclick="explorerNavigate('Documents', this)">📄 Documents</button>
+            <button class="explorer-nav" onclick="explorerNavigate('Pictures', this)">🖼️ Pictures</button>
+            <button class="explorer-nav" onclick="explorerNavigate('Music', this)">🎵 Music</button>
+            <button class="explorer-nav" onclick="explorerNavigate('Videos', this)">🎬 Videos</button>
+            <div class="explorer-nav-heading">This PC</div>
+            <button class="explorer-nav" onclick="explorerNavigate('This PC', this)">💻 This PC</button>
+        </aside>
+
+        <main class="explorer-main">
+            <div class="explorer-toolbar">
+                <button onclick="explorerNewFolder()">＋ New</button>
+                <button onclick="alert('Select a file first.')">✂ Cut</button>
+                <button onclick="alert('Select a file first.')">Copy</button>
+                <button onclick="alert('Nothing to paste.')">Paste</button>
+                <button onclick="alert('Select a file first.')">Rename</button>
+                <button onclick="alert('Select a file first.')">Delete</button>
+            </div>
+
+            <div class="explorer-address">
+                <button type="button" onclick="explorerGoBack()" title="Back">←</button><button type="button" onclick="explorerLoad(explorerCurrentPath)" title="Refresh">⟳</button>
+                <div id="explorerPath">🏠 Home</div>
+                <input id="explorerSearch" placeholder="Search Home" oninput="explorerFilter()">
+            </div>
+
+            <h2 id="explorerHeading">Home</h2>
+            <p class="explorer-subheading">Quick access</p>
+
+            <div class="explorer-folder-grid" id="explorerFolders">
+                <button onclick="explorerNavigate('Desktop')">🖥️<span>Desktop</span></button>
+                <button onclick="explorerNavigate('Downloads')">⬇️<span>Downloads</span></button>
+                <button onclick="explorerNavigate('Documents')">📄<span>Documents</span></button>
+                <button onclick="explorerNavigate('Pictures')">🖼️<span>Pictures</span></button>
+                <button onclick="explorerNavigate('Music')">🎵<span>Music</span></button>
+                <button onclick="explorerNavigate('Videos')">🎬<span>Videos</span></button>
+            </div>
+
+            <div class="explorer-recent">
+                <h3>Recent</h3>
+                <p>No recent files to show.</p>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Notepad -->
+
+<div class="app-window" id="notepad">
+    <div class="window-titlebar">
+        <span><img class="app-logo" src="assets/icons/notepad.svg" alt=""> Notepad</span>
+        <button class="window-close" onclick="closeApp('notepad')">×</button>
+    </div>
+    <div class="window-content" style="padding:0;">
+        <textarea class="notepad-area" placeholder="Start typing..."></textarea>
+    </div>
+</div>
+
+<!-- Code Studio -->
+
+<div class="app-window" id="codeStudio"
+     style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(1100px,calc(100vw - 40px));height:min(680px,calc(100vh - 100px));max-width:calc(100vw - 40px);max-height:calc(100vh - 100px);">
+    <div class="window-titlebar">
+        <span><img class="app-logo" src="assets/icons/code-studio.svg" alt=""> Code Studio</span>
+        <div class="explorer-window-controls">
+            <button type="button" id="codeStudioMaximise"
+                onclick="codeStudioToggleFullscreen()" title="Maximise">□</button>
+            <button class="window-close" onclick="closeApp('codeStudio')">×</button>
+        </div>
+    </div>
+    <div class="window-content" id="codeStudioContent"
+         style="display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0;">
+            <input id="codeStudioFilename" value="my-code.html"
+                   aria-label="File name" style="padding:8px;min-width:130px;flex:1;">
+            <select id="codeStudioLanguage" onchange="codeStudioLanguageChanged()" style="padding:8px;">
+                <option value="html">HTML</option>
+                <option value="css">CSS</option>
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+            </select>
+            <button type="button" onclick="codeStudioRun()">▶ Run</button>
+            <button type="button" onclick="codeStudioSave()">Save file</button>
+            <button type="button" id="codeStudioPreviewFullscreen"
+                    onclick="codeStudioTogglePreview()" title="Fullscreen preview">⛶ Preview fullscreen</button>
+        </div>
+        <div id="codeStudioWorkspace"
+             style="display:flex;gap:10px;flex:1;min-height:0;overflow:hidden;">
+            <div id="codeStudioEditorPane"
+                 style="display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;">
+                <div style="font-weight:600;font-size:13px;padding:4px 0;">Code editor</div>
+                <textarea id="codeStudioEditor" spellcheck="false"
+                  style="flex:1;min-height:0;width:100%;resize:none;box-sizing:border-box;
+                  background:#17191f;color:#e8eaf0;border:1px solid #444;border-radius:6px;
+                  padding:14px;font:13px/1.5 monospace;tab-size:4;"
+                  aria-label="Code editor"><!doctype html>
+<html>
+<head>
+    <title>My first page</title>
+</head>
+<body>
+    <h1>Hello from Code Studio!</h1>
+    <p>Edit this code and press Run.</p>
+</body>
+</html></textarea>
+            </div>
+            <div id="codeStudioPreviewPane"
+                 style="display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;">
+                <div style="font-weight:600;font-size:13px;padding:4px 0;">Live preview</div>
+                <iframe id="codeStudioPreview" title="Code preview" sandbox="allow-scripts"
+                  style="flex:1;min-height:0;width:100%;background:white;border:1px solid #888;border-radius:6px;"></iframe>
+            </div>
+        </div>
+        <div id="codeStudioStatus" role="status" style="font-size:12px;opacity:.8;flex-shrink:0;">
+            Ready. Choose a language and press Run.
+        </div>
+    </div>
+</div>
+
+<!-- Settings -->
+
+<div class="app-window" id="settings">
+    <div class="window-titlebar">
+        <span><img class="app-logo" src="assets/icons/settings.svg" alt=""> Settings</span>
+        <button class="window-close" onclick="closeApp('settings')">×</button>
+    </div>
+    <div class="window-content">
+        <h2>Settings</h2>
+        <div class="settings-item">🖥️ System</div>
+        <div class="settings-item">🎨 Personalisation</div>
+        <div class="settings-item">🌐 Network & Internet</div>
+        <div class="settings-item">🔒 Privacy & Security</div>
+        <div class="settings-item">ℹ️ About</div>
+    </div>
+</div>
+
+
+<div class="app-window" id="browser"
+style="width:min(950px,calc(100vw - 20px));height:min(650px,calc(100vh - 75px));">
+    <div class="window-titlebar">
+        <span><img class="app-logo" src="assets/icons/edge.svg" alt=""> Microsoft Edge</span>
+        <div class="explorer-window-controls">
+            <button type="button" id="browserMaximise"
+                onclick="browserToggleFullscreen()" title="Maximise">□</button>
+            <button class="window-close" onclick="closeApp('browser')">×</button>
+        </div>
+    </div>
+    <div class="browser-tabs" id="browserTabs">
+        <button class="browser-new-tab" onclick="browserNewTab()" title="New tab">+</button>
+    </div>
+    <div class="browser-toolbar">
+        <button onclick="browserBack()">←</button>
+        <button onclick="browserForward()">→</button>
+        <button onclick="browserReload()">⟳</button>
+        <input id="browserAddress" class="browser-address"
+        placeholder="Search Google or enter a website"
+        onkeydown="if(event.key==='Enter')browserGo()">
+        <button onclick="browserGo()">➜</button>
+    </div>
+    <div id="browserMessage" style="color:#555;background:white;padding:5px 10px;font-size:12px;">
+        Welcome to your browser.
+    </div>
+    <div id="browserResults" class="browser-frame" style="overflow:auto;padding:22px;color:#222;"></div>
+</div>
+
+<!-- Calculator -->
+
+<div class="app-window" id="calculator">
+    <div class="window-titlebar">
+        <span><img class="app-logo" src="assets/icons/calculator.svg" alt=""> Calculator</span>
+        <button class="window-close" onclick="closeApp('calculator')">×</button>
+    </div>
+    <div class="window-content">
+        <h2>Calculator</h2>
+        <input id="calcDisplay" type="text" readonly
+            style="width:100%;height:55px;font-size:24px;text-align:right;padding:8px;">
+        <div id="calcButtons" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;"></div>
+    </div>
+</div>
+
+<!-- Taskbar -->
+
+<div class="taskbar">
+    <button class="taskbar-button start-logo" onclick="toggleStart()" title="Start">⊞</button>
+    <div class="taskbar-centre" id="taskbarPinnedApps"></div>
+
+    <button id="windowsModeIndicator" class="windows-mode-indicator" onclick="enterWindowsShortcutMode()" title="Enter Windows Mode">
+        <span>⊞</span>
+        <span>Windows Mode</span>
+        <span>· Esc to exit</span>
+    </button>
+
+    <div class="taskbar-right">
+        
+        <div class="tray-clock">
+            <div id="clock">00:00</div>
+            <div id="date">20/12/2026</div>
+        </div>
+    </div>
+</div>
+
+<div class="quick-settings-panel" id="wifiPanel">
+    <h3>Network & Internet</h3>
+    <button class="quick-setting active" id="wifiToggle" onclick="toggleSetting(this)">◉ Wi-Fi: On</button>
+    <p>Connected to simulated network</p>
+    <button onclick="closeTrayPanels()">Close</button>
+</div>
+
+<div class="quick-settings-panel" id="soundPanel">
+    <h3>Sound</h3>
+    <div class="quick-settings-slider">
+        <span>🔊</span>
+        <input id="volumeSlider" type="range" min="0" max="100" value="60" oninput="setCloneVolume(this.value)">
+        <span id="volumeValue">60%</span>
+    </div>
+    <button onclick="toggleMute()" id="muteButton">Mute</button>
+    <button onclick="closeTrayPanels()">Close</button>
+</div>
+
+<div class="quick-settings-panel" id="batteryPanel">
+    <h3>Power & Battery</h3>
+    <p>▰ Battery level: <strong>100%</strong></p>
+    <p>Power mode: Balanced</p>
+    <p>Battery information is simulated.</p>
+    <button onclick="closeTrayPanels()">Close</button>
+</div>
+
+<script>
+
+// WINDOWS 11 SYSTEM TRAY PANELS
+function closeTrayPanels() {
+    document.querySelectorAll(".quick-settings-panel").forEach(panel => {
+        panel.classList.remove("open");
+    });
+}
+
+function openTrayPanel(panelId) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+
+    const wasOpen = panel.classList.contains("open");
+    closeTrayPanels();
+
+    if (!wasOpen) {
+        panel.classList.add("open");
+    }
+}
+
+function toggleSetting(button) {
+    button.classList.toggle("active");
+    const enabled = button.classList.contains("active");
+    button.textContent = enabled ? "◉ Wi-Fi: On" : "◉ Wi-Fi: Off";
+}
+
+let cloneMuted = false;
+
+function setCloneVolume(value) {
+    document.getElementById("volumeValue").textContent = value + "%";
+}
+
+function toggleMute() {
+    cloneMuted = !cloneMuted;
+    document.getElementById("muteButton").textContent =
+        cloneMuted ? "Unmute" : "Mute";
+}
+
+document.addEventListener("click", event => {
+    if (
+        !event.target.closest(".quick-settings-panel") &&
+        !event.target.closest(".system-tray")
+    ) {
+        closeTrayPanels();
+    }
+});
+
+// Windows Shortcut Mode
+let windowsShortcutMode = false;
+
+async function enterWindowsShortcutMode() {
+    if (windowsShortcutMode) return;
+
+    try {
+        await document.documentElement.requestFullscreen();
+    } catch (error) {
+        alert("Fullscreen could not be started. Try clicking the button again.");
+        return;
+    }
+
+    windowsShortcutMode = true;
+    document.body.classList.add("windows-shortcut-mode");
+
+    const indicator = document.getElementById("windowsModeIndicator");
+    if (indicator) indicator.classList.add("active");
+}
+
+function exitWindowsShortcutMode() {
+    windowsShortcutMode = false;
+    document.body.classList.remove("windows-shortcut-mode");
+
+    const indicator = document.getElementById("windowsModeIndicator");
+    if (indicator) indicator.classList.remove("active");
+
+    if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+    }
+}
+
+document.addEventListener("keydown", function(event) {
+    if (windowsShortcutMode && event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        exitWindowsShortcutMode();
+        return;
+    }
+
+    if (
+        !windowsShortcutMode &&
+        event.ctrlKey &&
+        event.altKey &&
+        event.key.toLowerCase() === "w"
+    ) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        enterWindowsShortcutMode();
+    }
+}, true);
+
+// If fullscreen is exited by the browser, leave Shortcut Mode too.
+document.addEventListener("fullscreenchange", function() {
+    if (!document.fullscreenElement && windowsShortcutMode) {
+        windowsShortcutMode = false;
+        document.body.classList.remove("windows-shortcut-mode");
+
+        const indicator = document.getElementById("windowsModeIndicator");
+        if (indicator) indicator.classList.remove("active");
+    }
+});
+
+const startMenu = document.getElementById("startMenu");
+
+function toggleStart() {
+    startMenu.classList.toggle("open");
+}
+
+
+const storeApps = [
+    {name: "Calculator", category: "Apps", icon: "🧮", description: "Perform calculations."},
+    {name: "Paint", category: "Apps", icon: "🎨", description: "Create and edit pictures."},
+    {name: "Photos", category: "Apps", icon: "🖼️", description: "View and organise pictures."},
+    {name: "Calendar", category: "Apps", icon: "📅", description: "Keep track of your events."},
+    {name: "Clock", category: "Apps", icon: "⏰", description: "Timers, alarms and world clocks."},
+    {name: "Weather", category: "Apps", icon: "🌤️", description: "A simple weather app."},
+    {name: "Music Player", category: "Apps", icon: "🎵", description: "Listen to your music files."},
+    {name: "Chess", category: "Games", icon: "♟️", description: "A classic chess game."},
+    {name: "Puzzle World", category: "Games", icon: "🧩", description: "A collection of puzzles."},
+    {name: "Space Adventure", category: "Games", icon: "🚀", description: "Explore a simulated galaxy."},
+    {name: "Memory Match", category: "Games", icon: "🃏", description: "A matching card game."}
+];
+
+let storeCategory = "All";
+let storeInstalled = JSON.parse(localStorage.getItem("storeInstalled") || "[]");
+
+function storeUpdateStartMenu() {
+    const shortcut = document.getElementById("calculatorStartShortcut");
+    if (shortcut) {
+        shortcut.style.display = storeInstalled.includes("Calculator") ? "" : "none";
+    }
+}
+
+storeUpdateStartMenu();
+
+function storeSetCategory(category) {
+    storeCategory = category;
+    storeRender();
+}
+
+function storeInstall(name) {
+    if (!storeInstalled.includes(name)) {
+        storeInstalled.push(name);
+    }
+
+    try {
+        localStorage.setItem("storeInstalled", JSON.stringify(storeInstalled));
+    } catch (error) {
+        console.warn("Could not save installed apps:", error);
+    }
+
+    storeRender();
+}
+
+function storeRender() {
+    storeUpdateStartMenu();
+    const catalogue = document.getElementById("storeCatalogue");
+    const search = document.getElementById("storeSearch");
+    if (!catalogue || !search) return;
+
+    const query = search.value.toLowerCase();
+    const results = storeApps.filter(app => {
+        const matchesSearch = (app.name + " " + app.description).toLowerCase().includes(query);
+        const matchesCategory =
+            storeCategory === "All" ||
+            (storeCategory === "Installed" && storeInstalled.includes(app.name)) ||
+            app.category === storeCategory;
+        return matchesSearch && matchesCategory;
+    });
+
+    catalogue.innerHTML = "";
+
+    if (!results.length) {
+        catalogue.textContent = "No apps found.";
+        return;
+    }
+
+    results.forEach(app => {
+        const card = document.createElement("div");
+        card.className = "store-card";
+
+        const title = document.createElement("h3");
+        title.textContent = app.icon + "  " + app.name;
+
+        const description = document.createElement("p");
+        description.textContent = app.description;
+
+        const button = document.createElement("button");
+        const installed = storeInstalled.includes(app.name);
+        button.textContent = installed ? "Uninstall" : "Install";
+        button.disabled = false;
+
+        button.onclick = () => {
+            if (storeInstalled.includes(app.name)) {
+                storeInstalled = storeInstalled.filter(name => name !== app.name);
+
+                if (app.name === "Calculator") {
+                    closeApp("calculator");
+                }
+
+                try {
+                    localStorage.setItem("storeInstalled", JSON.stringify(storeInstalled));
+                } catch (error) {
+                    console.warn("Could not save installed apps:", error);
+                }
+
+                storeRender();
+                return;
+            }
+
+            storeInstall(app.name);
+
+            if (app.name === "Calculator") {
+                openApp("calculator");
+            }
+        };
+
+        card.append(title, description, button);
+        catalogue.appendChild(card);
+    });
+}
+function openApp(id) {
+    if (id === "calculator" && !storeInstalled.includes("Calculator")) {
+        return;
+    }
+    startMenu.classList.remove("open");
+    document.querySelectorAll(".app-window").forEach(window => {
+        window.classList.remove("open");
+    });
+
+    const app = document.getElementById(id);
+    if (app) app.classList.add("open");
+    if (id === "browser") browserEnsureTabs();
+    if (id === "microsoftStore") storeRender();
+}
+
+function closeApp(id) {
+    document.getElementById(id).classList.remove("open");
+}
+
+function suggestionsToggleFullscreen() {
+    const app = document.getElementById("suggestions");
+    const button = document.getElementById("suggestionsMaximise");
+    if (!app || !button) return;
+
+    const maximised = app.classList.toggle("browser-maximised");
+    button.textContent = maximised ? "❐" : "□";
+    button.title = maximised ? "Restore" : "Maximise";
+}
+
+document.getElementById("desktop").addEventListener("click", function(event) {
+    if (event.target === this) {
+        startMenu.classList.remove("open");
+    }
+});
+
+
+
+let browserHistory = [];
+let browserPosition = -1;
+
+let browserTabs = [];
+let activeBrowserTabId = null;
+let browserTabCounter = 0;
+
+function browserActiveTab() {
+    return browserTabs.find(tab => tab.id === activeBrowserTabId);
+}
+
+function browserSaveActiveTab() {
+    const tab = browserActiveTab();
+    if (!tab) return;
+
+    const area = document.getElementById("browserResults");
+    tab.page = document.createDocumentFragment();
+
+    while (area.firstChild) {
+        tab.page.appendChild(area.firstChild);
+    }
+
+    tab.address = document.getElementById("browserAddress").value;
+    tab.message = document.getElementById("browserMessage").textContent;
+    tab.history = browserHistory.slice();
+    tab.position = browserPosition;
+}
+
+function browserRenderTabs() {
+    const bar = document.getElementById("browserTabs");
+    if (!bar) return;
+
+    bar.replaceChildren();
+
+    browserTabs.forEach(tab => {
+        const button = document.createElement("button");
+        button.className = "browser-tab" +
+            (tab.id === activeBrowserTabId ? " active" : "");
+        button.onclick = () => browserSwitchTab(tab.id);
+
+        const title = document.createElement("span");
+        title.className = "browser-tab-title";
+        title.textContent = tab.title;
+
+        const close = document.createElement("span");
+        close.className = "browser-tab-close";
+        close.textContent = "×";
+        close.title = "Close tab";
+        close.onclick = event => {
+            event.stopPropagation();
+            browserCloseTab(tab.id);
+        };
+
+        button.append(title, close);
+        bar.appendChild(button);
+    });
+
+    const add = document.createElement("button");
+    add.className = "browser-new-tab";
+    add.textContent = "+";
+    add.title = "New tab";
+    add.onclick = browserNewTab;
+    bar.appendChild(add);
+}
+
+function browserRestoreActiveTab() {
+    const tab = browserActiveTab();
+    if (!tab) return;
+
+    const area = document.getElementById("browserResults");
+    area.replaceChildren();
+
+    if (tab.page) area.appendChild(tab.page);
+
+    document.getElementById("browserAddress").value = tab.address || "";
+    document.getElementById("browserMessage").textContent =
+        tab.message || "Welcome to Microsoft Edge";
+
+    browserHistory = tab.history.slice();
+    browserPosition = tab.position;
+    browserRenderTabs();
+}
+
+function browserNewTab() {
+    if (browserActiveTab()) browserSaveActiveTab();
+
+    const tab = {
+        id: ++browserTabCounter,
+        title: "New tab",
+        address: "",
+        message: "Welcome to Microsoft Edge",
+        history: [""],
+        position: 0,
+        page: document.createDocumentFragment()
+    };
+
+    browserTabs.push(tab);
+    activeBrowserTabId = tab.id;
+    browserHistory = [""];
+    browserPosition = 0;
+
+    browserRestoreActiveTab();
+    browserShowHome();
+    browserRenderTabs();
+}
+
+function browserSwitchTab(id) {
+    if (id === activeBrowserTabId) return;
+
+    browserSaveActiveTab();
+    activeBrowserTabId = id;
+    browserRestoreActiveTab();
+}
+
+function browserCloseTab(id) {
+    const index = browserTabs.findIndex(tab => tab.id === id);
+    if (index === -1) return;
+
+    const closingActiveTab = id === activeBrowserTabId;
+
+    if (closingActiveTab) browserSaveActiveTab();
+
+    // Clear this tab's saved browsing history and page.
+    const closingTab = browserTabs[index];
+    closingTab.history.length = 0;
+    closingTab.position = -1;
+    closingTab.page = null;
+    closingTab.address = "";
+    closingTab.message = "";
+    closingTab.title = "";
+
+    browserTabs.splice(index, 1);
+
+    if (closingActiveTab) activeBrowserTabId = null;
+
+    if (browserTabs.length === 0) {
+        browserNewTab();
+        return;
+    }
+
+    if (closingActiveTab) {
+        const next = browserTabs[Math.min(index, browserTabs.length - 1)];
+        activeBrowserTabId = next.id;
+        browserRestoreActiveTab();
+    } else {
+        browserRenderTabs();
+    }
+}
+
+function browserEnsureTabs() {
+    if (browserTabs.length === 0) browserNewTab();
+}
+
+function browserHome() {
+    browserEnsureTabs();
+}
+
+async function browserSearch(query, saveHistory=true, category="all") {
+    query = query.trim();
+    if (!query) return;
+
+    const area = document.getElementById("browserResults");
+    const message = document.getElementById("browserMessage");
+    document.getElementById("browserAddress").value = query;
+
+    if (saveHistory) {
+        browserHistory = browserHistory.slice(0, browserPosition + 1);
+        browserHistory.push(category === "all" ? query : "category:" + category + ":" + query);
+        browserPosition++;
+    }
+
+    const activeTab = browserActiveTab();
+    if (activeTab) {
+        activeTab.history = browserHistory.slice();
+        activeTab.position = browserPosition;
+        activeTab.title = query.length > 20 ? query.slice(0, 20) + "…" : query;
+        browserRenderTabs();
+    }
+
+    message.textContent = "Searching the web...";
+    area.innerHTML = '<p>Searching... please wait.</p>';
+
+    try {
+        const response = await fetch("http://127.0.0.1:8765/search", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                query: query,
+                category: category,
+                max_results: 8,
+                search_depth: "basic"
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Search service returned error " + response.status);
+        }
+
+        const data = await response.json();
+        area.replaceChildren();
+
+
+        const page = document.createElement("div");
+        page.className = "search-results-page";
+
+        const top = document.createElement("div");
+        top.className = "search-results-top";
+
+        const logo = document.createElement("div");
+        logo.className = "search-results-logo";
+
+        const logoColors = [
+            ["G", "#4285f4"], ["o", "#ea4335"],
+            ["o", "#fbbc05"], ["g", "#4285f4"],
+            ["l", "#34a853"], ["e", "#ea4335"]
+        ];
+
+        logoColors.forEach(([letter, color]) => {
+            const span = document.createElement("span");
+            span.textContent = letter;
+            span.style.color = color;
+            logo.appendChild(span);
+        });
+
+        const searchInput = document.createElement("input");
+        searchInput.className = "search-results-query";
+        searchInput.value = query;
+        searchInput.placeholder = "Search the web";
+
+        searchInput.addEventListener("keydown", event => {
+            if (event.key === "Enter" && searchInput.value.trim()) {
+                browserSearch(searchInput.value.trim());
+            }
+        });
+
+        top.append(logo, searchInput);
+        page.appendChild(top);
+
+        const resultsArea = document.createElement("div");
+        page.appendChild(resultsArea);
+        area.appendChild(page);
+
+        if (category === "images") {
+            const images = Array.isArray(data.images) ? data.images : [];
+            const imageGrid = document.createElement("div");
+            imageGrid.className = "search-image-grid";
+
+            images.forEach(item => {
+                if (!item || typeof item.url !== "string" ||
+                    !/^https?:\/\//i.test(item.url)) return;
+
+                const link = document.createElement("a");
+                link.className = "search-image-card";
+                link.href = item.url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+
+                const image = document.createElement("img");
+                image.src = item.url;
+                image.alt = item.description || query;
+                image.loading = "lazy";
+                image.referrerPolicy = "no-referrer";
+                link.appendChild(image);
+
+                if (item.description) {
+                    const caption = document.createElement("span");
+                    caption.textContent = item.description;
+                    link.appendChild(caption);
+                }
+
+                imageGrid.appendChild(link);
+            });
+
+            resultsArea.appendChild(imageGrid);
+            if (!imageGrid.children.length) {
+                resultsArea.textContent = "No image results were returned. Try another search.";
+            }
+            message.textContent = imageGrid.children.length + " image results found.";
+            return;
+        }
+
+        if (!data.results || data.results.length === 0) {
+            resultsArea.textContent = "No results were found. Try another search.";
+            return;
+        }
+
+        data.results.forEach(result => {
+            const card = document.createElement("div");
+            card.className = "search-result-card";
+
+            const site = document.createElement("div");
+            site.className = "search-result-site";
+
+            try {
+                site.textContent = new URL(result.url).hostname;
+            } catch {
+                site.textContent = result.url || "";
+            }
+
+            const url = document.createElement("div");
+            url.className = "search-result-url";
+            url.textContent = result.url || "";
+
+            const link = document.createElement("a");
+            link.className = "search-result-link";
+            link.textContent = result.title || result.url;
+            link.href = "#";
+            link.onclick = function(event) {
+                event.preventDefault();
+                browserOpenWebsite(result.url);
+            };
+
+            const description = document.createElement("p");
+            description.className = "search-result-description";
+            description.textContent = result.content || "";
+
+            const preview = document.createElement("p");
+            preview.className = "search-result-description";
+            preview.textContent = (result.content || "").slice(0, 180) +
+                ((result.content || "").length > 180 ? "..." : "");
+
+            const details = document.createElement("div");
+            details.style.display = "none";
+            details.appendChild(description);
+
+            const toggle = document.createElement("button");
+            toggle.className = "search-result-toggle";
+            toggle.textContent = "⌄ More information";
+
+            toggle.onclick = function() {
+                const expanded = details.style.display !== "none";
+                details.style.display = expanded ? "none" : "block";
+                preview.style.display = expanded ? "block" : "none";
+                toggle.textContent = expanded
+                    ? "⌄ More information"
+                    : "⌃ Show less";
+            };
+
+            if ((result.content || "").length <= 180) {
+                preview.textContent = result.content || "";
+                toggle.style.display = "none";
+            }
+
+            card.append(site, url, link, preview, details, toggle);
+            resultsArea.appendChild(card);
+        });
+
+        message.textContent = data.results.length + " search results found.";
+    } catch (error) {
+        area.textContent =
+            "Sorry, the search could not be completed. Check your internet connection and try again. Details: " +
+            error.message;
+        message.textContent = "Search unavailable";
+    }
+}
+
+
+function browserOpenWebsite(url, saveHistory = true) {
+    const area = document.getElementById("browserResults");
+    const message = document.getElementById("browserMessage");
+    const address = document.getElementById("browserAddress");
+
+    if (saveHistory) {
+        browserHistory = browserHistory.slice(0, browserPosition + 1);
+        browserHistory.push("website:" + url);
+        browserPosition++;
+
+        const tab = browserActiveTab();
+        if (tab) {
+            tab.history = browserHistory.slice();
+            tab.position = browserPosition;
+            tab.title = "Website";
+            browserRenderTabs();
+        }
+    }
+
+    address.value = url;
+    message.textContent = "Opening website inside Edge...";
+
+    area.replaceChildren();
+
+    const frame = document.createElement("iframe");
+    frame.src = url;
+    frame.style.cssText =
+        "width:100%;height:100%;min-height:450px;border:0;background:white;";
+
+    area.appendChild(frame);
+
+    message.textContent =
+        "If this website refuses to load, it may block embedded browsing.";
+}
+
+
+function browserShowHome() {
+    const area = document.getElementById("browserResults");
+    if (!area) return;
+
+    area.innerHTML = `
+        <div class="google-home">
+            <div class="google-logo">
+                <span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span>
+            </div>
+            <form class="google-search-form" id="googleHomeForm">
+                <div class="google-search-box">
+                    <span style="color:#9aa0a6;font-size:19px">⌕</span>
+                    <input id="googleHomeSearch" type="text"
+                        placeholder="Search Google or type a URL"
+                        autocomplete="off">
+                    <span style="color:#4285F4">🎙</span>
+                </div>
+                <div class="google-search-buttons">
+                    <button type="submit">Google Search</button>
+                    <button type="button" onclick="document.getElementById('googleHomeSearch').value='';document.getElementById('googleHomeSearch').focus()">I'm Feeling Lucky</button>
+                </div>
+            </form>
+            <div class="google-home-note">Search the web from your Windows 11 desktop</div>
+        </div>
+    `;
+
+    document.getElementById("googleHomeForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+        const query = document.getElementById("googleHomeSearch").value.trim();
+        if (!query) return;
+        document.getElementById("browserAddress").value = query;
+        browserGo();
+    });
+}
+
+window.addEventListener("load", browserNewTab);
+
+
+function browserToggleFullscreen() {
+    const browser = document.getElementById("browser");
+    const button = document.getElementById("browserMaximise");
+
+    if (!browser || !button) return;
+
+    const maximised = browser.classList.toggle("browser-maximised");
+    button.textContent = maximised ? "❐" : "□";
+    button.title = maximised ? "Restore" : "Maximise";
+}
+
+function browserGo() {
+    const value = document.getElementById("browserAddress").value.trim();
+    if (!value) return;
+
+    if (/^https?:\/\//i.test(value)) {
+        document.getElementById("browserResults").innerHTML =
+            '<p>Website address:</p><p id="browserWebsite"></p>';
+        const link = document.createElement("a");
+        link.href = value;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open " + value;
+        document.getElementById("browserWebsite").appendChild(link);
+        document.getElementById("browserMessage").textContent =
+            "Website link ready to open.";
+        return;
+    }
+
+    browserSearch(value);
+}
+
+function browserNavigateHistory(index) {
+    const tab = browserActiveTab();
+    if (!tab || index < 0 || index >= tab.history.length) return;
+
+    tab.position = index;
+    browserHistory = tab.history.slice();
+    browserPosition = index;
+
+    const entry = tab.history[index];
+
+    if (entry === "") {
+        browserShowHome();
+
+        document.getElementById("browserAddress").value = "";
+        document.getElementById("browserMessage").textContent =
+            "Welcome to Microsoft Edge";
+
+        tab.title = "New tab";
+        tab.address = "";
+        tab.message = "Welcome to Microsoft Edge";
+
+        browserRenderTabs();
+    } else if (entry.startsWith("website:")) {
+        browserOpenWebsite(entry.slice(8), false);
+    } else if (entry.startsWith("category:")) {
+        const categoryEnd = entry.indexOf(":", 9);
+        if (categoryEnd !== -1) {
+            const category = entry.slice(9, categoryEnd);
+            const query = entry.slice(categoryEnd + 1);
+            browserSearch(query, false, category);
+        }
+    } else {
+        browserSearch(entry, false);
+    }
+}
+
+function browserBack() {
+    const tab = browserActiveTab();
+    if (tab && tab.position > 0) {
+        browserNavigateHistory(tab.position - 1);
+    }
+}
+
+function browserForward() {
+    const tab = browserActiveTab();
+    if (tab && tab.position < tab.history.length - 1) {
+        browserNavigateHistory(tab.position + 1);
+    }
+}
+
+function browserReload() {
+    if (browserPosition >= 0) {
+        browserSearch(browserHistory[browserPosition], false);
+    } else {
+        browserHome();
+    }
+}
+
+
+function updateClock() {
+    const now = new Date();
+
+    document.getElementById("clock").textContent =
+        now.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+
+    document.getElementById("date").textContent =
+        now.toLocaleDateString("en-GB");
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+// Calculator
+
+const display = document.getElementById("calcDisplay");
+const buttons = ["7","8","9","÷","4","5","6","×","1","2","3","−","C","0","=","+"];
+
+buttons.forEach(value => {
+    const button = document.createElement("button");
+    button.textContent = value;
+    button.style.cssText = "height:48px;font-size:18px;border:1px solid #ccd3dd;border-radius:5px;background:#edf1f6;cursor:pointer;";
+
+    button.addEventListener("click", () => {
+        if (value === "C") {
+            display.value = "";
+        } else if (value === "=") {
+            try {
+                const expression = display.value
+                    .replaceAll("×", "*")
+                    .replaceAll("÷", "/")
+                    .replaceAll("−", "-");
+
+                if (!/^[0-9+\-*/(). ]+$/.test(expression)) {
+                    throw new Error("Invalid");
+                }
+
+                display.value = Function('"use strict";return (' + expression + ')')();
+            } catch {
+                display.value = "Error";
+            }
+        } else {
+            if (display.value === "Error") display.value = "";
+            display.value += value;
+        }
+    });
+
+    document.getElementById("calcButtons").appendChild(button);
+});
+
+
+function explorerToggleMaximise() {
+    const win = document.getElementById("explorer");
+    const button = document.getElementById("explorerMaximise");
+
+    if (!win || !button) return;
+
+    const maximised = win.classList.toggle("explorer-maximised");
+    button.textContent = maximised ? "❐" : "□";
+    button.title = maximised ? "Restore" : "Maximise";
+}
+
+// REAL FILE EXPLORER CONNECTION
+let explorerCurrentPath = "Home";
+let explorerSelectedPath = null;
+
+function explorerNavigate(section, button) {
+    const folders = ["Desktop", "Downloads", "Documents", "Pictures", "Music", "Videos"];
+
+    let path = "Home";
+
+    if (folders.includes(section)) {
+        path = "Home/" + section;
+    } else if (section === "Gallery") {
+        path = "Home/Pictures";
+    }
+
+    document.querySelectorAll(".explorer-nav").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    if (button) button.classList.add("active");
+
+    explorerLoad(path);
+}
+
+function explorerGoBack() {
+    if (explorerCurrentPath === "Home") return;
+
+    const parts = explorerCurrentPath.split("/");
+    parts.pop();
+    explorerLoad(parts.join("/") || "Home");
+}
+
+
+function formatExplorerSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 ** 2) return (bytes / 1024).toFixed(1) + " KB";
+    if (bytes < 1024 ** 3) return (bytes / (1024 ** 2)).toFixed(1) + " MB";
+    return (bytes / (1024 ** 3)).toFixed(2) + " GB";
+}
+
+async function explorerLoad(path = "Home") {
+    const heading = document.getElementById("explorerHeading");
+    const address = document.getElementById("explorerPath");
+    const grid = document.getElementById("explorerFolders");
+    if (!grid) return;
+
+    explorerCurrentPath = path;
+    explorerSelectedPath = null;
+
+    grid.innerHTML = "<p>Loading files...</p>";
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8766/?path=" + encodeURIComponent(path)
+        );
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load folder");
+
+        explorerCurrentPath = data.path;
+        heading.textContent = path === "Home" ? "Home" : path.split("/").pop();
+        address.textContent = "📁 " + path;
+        grid.innerHTML = "";
+
+
+        const visibleItems = path === "Home"
+            ? data.items.filter(item => item.type === "folder")
+            : data.items;
+
+        for (const item of visibleItems) {
+            const itemPath = path + "/" + item.name;
+            const button = document.createElement("button");
+            button.dataset.path = itemPath;
+            button.append(item.type === "folder" ? "📁" : "📄");
+
+            const label = document.createElement("span");
+            label.textContent = item.name;
+            button.appendChild(label);
+
+            const size = document.createElement("span");
+            size.className = "explorer-item-size";
+            size.textContent = formatExplorerSize(item.size ?? 0);
+            button.appendChild(size);
+
+            const created = document.createElement("span");
+            created.className = "explorer-item-created";
+            if (item.type === "folder" && item.created) {
+                const date = new Date(item.created);
+                created.textContent = "Created " + date.toLocaleDateString("en-GB");
+            }
+            button.appendChild(created);
+
+            button.onclick = () => {
+                explorerSelectedPath = itemPath;
+                grid.querySelectorAll("button").forEach(b => b.style.outline = "");
+                button.style.outline = "2px solid #3978d4";
+            };
+
+            button.ondblclick = () => {
+                if (item.type === "folder") explorerLoad(itemPath);
+                else window.open(
+                    "http://localhost:8000/" +
+                    itemPath.split("/").map(encodeURIComponent).join("/"),
+                    "_blank"
+                );
+            };
+            grid.appendChild(button);
+        }
+
+        if (!visibleItems.length) {
+            const empty = document.createElement("p");
+            empty.textContent = "This folder is empty.";
+            grid.appendChild(empty);
+        }
+    } catch (error) {
+        grid.innerHTML = "";
+        const message = document.createElement("p");
+        message.textContent = "Explorer error: " + error.message;
+        grid.appendChild(message);
+    }
+}
+
+async function explorerPost(action, path, name) {
+    const response = await fetch("http://127.0.0.1:8766/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({action, path, name})
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Operation failed");
+    return data;
+}
+
+async function explorerNewFolder() {
+    try {
+        // Create in the directory currently being viewed.
+        const parent = explorerCurrentPath;
+
+        const response = await fetch(
+            "http://127.0.0.1:8766/?path=" + encodeURIComponent(parent)
+        );
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not check folder");
+
+        const existing = new Set(data.items.map(item => item.name.toLowerCase()));
+        let folderName = "New folder";
+        let number = 2;
+
+        while (existing.has(folderName.toLowerCase())) {
+            folderName = "New folder (" + number + ")";
+            number++;
+        }
+
+        await explorerPost("create", parent, folderName);
+
+        if (parent) {
+            await explorerLoad(parent);
+        } else {
+            // Home hides project-root items, so show them temporarily.
+            await explorerLoadRootForNewFolder();
+        }
+
+        const newPath = parent ? parent + "/" + folderName : folderName;
+        explorerBeginRename(newPath);
+
+    } catch (error) {
+        alert("Could not create folder: " + error.message);
+    }
+}
+
+async function explorerLoadRootForNewFolder() {
+    const response = await fetch("http://127.0.0.1:8766/?path=");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Could not load folder");
+
+    explorerCurrentPath = "";
+    document.getElementById("explorerHeading").textContent = "Home";
+    document.getElementById("explorerPath").textContent = "📁 Project folder";
+
+    const grid = document.getElementById("explorerFolders");
+    grid.innerHTML = "";
+
+    for (const item of data.items) {
+        const itemPath = item.name;
+        const button = document.createElement("button");
+        button.dataset.path = itemPath;
+        button.append(item.type === "folder" ? "📁" : "📄");
+
+        const label = document.createElement("span");
+        label.textContent = item.name;
+        button.appendChild(label);
+
+        button.onclick = () => {
+            explorerSelectedPath = itemPath;
+            grid.querySelectorAll("button").forEach(b => b.style.outline = "");
+            button.style.outline = "2px solid #3978d4";
+        };
+
+        button.ondblclick = () => {
+            if (item.type === "folder") explorerLoad(itemPath);
+        };
+
+        grid.appendChild(button);
+    }
+}
+
+function explorerBeginRename(path) {
+    const button = [...document.querySelectorAll("#explorerFolders button")]
+        .find(b => b.dataset.path === path);
+
+    if (!button) return;
+
+    explorerSelectedPath = path;
+
+    const label = button.querySelector("span");
+    if (!label) return;
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = path.split("/").pop();
+    input.style.width = "110px";
+    input.style.minWidth = "0";
+    input.style.padding = "4px";
+    input.style.border = "1px solid #3978d4";
+    input.style.borderRadius = "4px";
+    input.style.fontSize = "12px";
+
+    label.replaceWith(input);
+    input.focus();
+    input.select();
+
+    let finished = false;
+
+    async function save() {
+        if (finished) return;
+        finished = true;
+
+        const newName = input.value.trim();
+        const oldName = path.split("/").pop();
+
+        if (!newName || newName === oldName) {
+            await explorerLoad(explorerCurrentPath);
+            return;
+        }
+
+        try {
+            await explorerPost("rename", path, newName);
+            await explorerLoad(explorerCurrentPath);
+        } catch (error) {
+            alert(error.message);
+            await explorerLoad(explorerCurrentPath);
+        }
+    }
+
+    input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            save();
+        }
+
+        if (event.key === "Escape") {
+            finished = true;
+            explorerLoad(explorerCurrentPath);
+        }
+    });
+
+    input.addEventListener("blur", save);
+}
+
+async function explorerRename() {
+    if (!explorerSelectedPath) {
+        alert("Select a file or folder first.");
+        return;
+    }
+    explorerBeginRename(explorerSelectedPath);
+}
+
+async function explorerDelete() {
+    if (!explorerSelectedPath) {
+        alert("Select a file or folder first.");
+        return;
+    }
+
+    if (!confirm("Delete " + explorerSelectedPath + "?")) return;
+
+    try {
+        await explorerPost("delete", explorerSelectedPath);
+        await explorerLoad(explorerCurrentPath);
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+function explorerFilter() {
+    const query = document.getElementById("explorerSearch").value.toLowerCase();
+    document.querySelectorAll("#explorerFolders button").forEach(button => {
+        button.style.display = button.textContent.toLowerCase().includes(query)
+            ? "" : "none";
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const explorer = document.getElementById("explorer");
+    if (!explorer) return;
+
+    const toolbar = explorer.querySelectorAll(".explorer-toolbar button");
+    if (toolbar.length >= 6) {
+        toolbar[0].onclick = explorerNewFolder;
+        toolbar[1].onclick = () => alert("Cut is not available yet.");
+        toolbar[2].onclick = () => alert("Copy is not available yet.");
+        toolbar[3].onclick = () => alert("Paste is not available yet.");
+        toolbar[4].onclick = explorerRename;
+        toolbar[5].onclick = explorerDelete;
+    }
+
+    const originalOpenApp = window.openApp;
+    if (typeof originalOpenApp === "function") {
+        window.openApp = function(id) {
+            originalOpenApp(id);
+            if (id === "explorer") explorerLoad("Home");
+        };
+    }
+});
+
+// Restore the original desktop background
+function resetDesktopWallpaper() {
+    const desktop = document.getElementById("desktop");
+    desktop.style.background = "url(assets/wallpaper.jpg) center / cover no-repeat";
+    try {
+        localStorage.removeItem("desktopWallpaper");
+    } catch (error) {}
+    closeWallpaperChooser();
+}
+
+// DESKTOP BACKGROUND PERSONALISATION
+function openWallpaperChooser() {
+    document.getElementById("desktopContextMenu").classList.remove("open");
+    document.getElementById("wallpaperOverlay").classList.add("open");
+}
+
+function closeWallpaperChooser() {
+    document.getElementById("wallpaperOverlay").classList.remove("open");
+}
+
+function setDesktopWallpaper(background) {
+    const desktop = document.getElementById("desktop");
+
+    if (background.startsWith("assets/")) {
+        desktop.style.background = `url("${background}") center / cover no-repeat`;
+    } else {
+        desktop.style.background = background;
+    }
+
+    try {
+        localStorage.setItem("desktopWallpaper", background);
+    } catch (error) {
+        console.warn("Could not save wallpaper:", error);
+    }
+
+    closeWallpaperChooser();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const desktop = document.getElementById("desktop");
+    const menu = document.getElementById("desktopContextMenu");
+
+    if (!desktop || !menu) return;
+
+    try {
+        const savedWallpaper = localStorage.getItem("desktopWallpaper");
+        if (savedWallpaper) {
+            if (savedWallpaper.startsWith("assets/")) {
+                desktop.style.background = `url("${savedWallpaper}") center / cover no-repeat`;
+            } else {
+                desktop.style.background = savedWallpaper;
+            }
+        }
+    } catch (error) {}
+
+    desktop.addEventListener("contextmenu", event => {
+        if (event.target.closest(".desktop-icon")) return;
+
+        event.preventDefault();
+
+        const maxX = window.innerWidth - menu.offsetWidth - 5;
+        const maxY = window.innerHeight - menu.offsetHeight - 5;
+
+        menu.style.left = Math.max(5, Math.min(event.clientX, maxX)) + "px";
+        menu.style.top = Math.max(5, Math.min(event.clientY, maxY)) + "px";
+        menu.classList.add("open");
+    });
+
+    document.addEventListener("click", event => {
+        if (!menu.contains(event.target)) {
+            menu.classList.remove("open");
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            menu.classList.remove("open");
+            closeWallpaperChooser();
+        }
+    });
+});
+
+
+// CODE STUDIO
+function codeStudioToggleFullscreen() {
+    const app = document.getElementById("codeStudio");
+    const button = document.getElementById("codeStudioMaximise");
+    if (!app || !button) return;
+
+    const maximised = app.classList.toggle("browser-maximised");
+    button.textContent = maximised ? "❐" : "□";
+    button.title = maximised ? "Restore" : "Maximise";
+}
+
+function codeStudioTogglePreview() {
+    const app = document.getElementById("codeStudio");
+    const workspace = document.getElementById("codeStudioWorkspace");
+    const editor = document.getElementById("codeStudioEditorPane");
+    const preview = document.getElementById("codeStudioPreviewPane");
+    const button = document.getElementById("codeStudioPreviewFullscreen");
+    const toolbar = document.querySelector("#codeStudioContent > div:first-child");
+    const status = document.getElementById("codeStudioStatus");
+    if (!app || !workspace || !editor || !preview || !button) return;
+
+    const fullscreen = app.classList.toggle("code-studio-preview-fullscreen");
+    if (fullscreen) {
+        app.dataset.previousSize = app.getAttribute("style") || "";
+        app.style.position = "fixed";
+        app.style.inset = "0";
+        app.style.top = "0";
+        app.style.left = "0";
+        app.style.transform = "none";
+        app.style.margin = "0";
+        app.style.width = "100vw";
+        app.style.height = "100vh";
+        app.style.maxWidth = "none";
+        app.style.maxHeight = "none";
+        app.style.zIndex = "99999";
+        editor.style.display = "none";
+        if (toolbar) toolbar.style.display = "none";
+        if (status) status.style.display = "none";
+        preview.querySelector("iframe").style.borderRadius = "0";
+        workspace.style.gap = "0";
+        button.textContent = "✕";
+        button.style.display = "block";
+        button.style.position = "fixed";
+        button.style.top = "12px";
+        button.style.right = "16px";
+        button.style.zIndex = "100002";
+        button.style.padding = "6px 12px";
+        button.style.fontSize = "22px";
+        button.style.lineHeight = "1";
+        button.style.background = "#e8edf5";
+        button.style.color = "#222";
+        button.style.border = "1px solid #999";
+        button.style.borderRadius = "8px";
+        button.style.boxShadow = "0 2px 10px #0005";
+        button.style.cursor = "pointer";
+        document.body.appendChild(button);
+        app.querySelector(".window-titlebar").style.display = "none";
+        workspace.style.position = "absolute";
+        workspace.style.top = "0";
+        workspace.style.left = "0";
+        workspace.style.width = "100%";
+        workspace.style.height = "100%";
+        workspace.style.zIndex = "100000";
+        workspace.style.background = "#fff";
+        preview.style.flex = "1";
+    } else {
+        app.setAttribute("style", app.dataset.previousSize || "");
+        editor.style.display = "flex";
+        if (toolbar) toolbar.style.display = "flex";
+        if (status) status.style.display = "block";
+        preview.querySelector("iframe").style.borderRadius = "6px";
+        workspace.style.gap = "10px";
+        button.textContent = "⛶ Preview fullscreen";
+        button.style.position = "";
+        button.style.top = "";
+        button.style.right = "";
+        button.style.zIndex = "";
+        button.style.padding = "";
+        button.style.background = "";
+        button.style.color = "";
+        button.style.border = "";
+        button.style.borderRadius = "";
+        button.style.boxShadow = "";
+        button.style.cursor = "";
+        toolbar.appendChild(button);
+        app.querySelector(".window-titlebar").style.display = "";
+        workspace.style.position = "";
+        workspace.style.inset = "";
+        workspace.style.top = "";
+        workspace.style.left = "";
+        workspace.style.width = "";
+        workspace.style.height = "";
+        workspace.style.zIndex = "";
+        workspace.style.background = "";
+        preview.style.flex = "1";
+    }
+}
+
+function codeStudioLanguageChanged() {
+    const language = document.getElementById("codeStudioLanguage").value;
+    const filename = document.getElementById("codeStudioFilename");
+    const extensions = {
+        html: "html",
+        css: "css",
+        javascript: "js",
+        python: "py"
+    };
+    filename.value = filename.value.replace(/\.[^.]+$/, "") + "." + extensions[language];
+    document.getElementById("codeStudioStatus").textContent =
+        language === "python"
+            ? "Python selected. Python execution will be added through the local Linux runner."
+            : language.toUpperCase() + " selected. Press Run to test your code.";
+}
+
+function codeStudioRun() {
+    const language = document.getElementById("codeStudioLanguage").value;
+    const code = document.getElementById("codeStudioEditor").value;
+    const preview = document.getElementById("codeStudioPreview");
+    const status = document.getElementById("codeStudioStatus");
+
+    if (language === "python") {
+        status.textContent = "Python execution is not connected yet. That will be added using the Chromebook's local Python runtime.";
+        preview.srcdoc = "<body style='font-family:sans-serif;padding:16px'><h3>Python runner coming next</h3><p>Your Python code is still in the editor.</p></body>";
+        return;
+    }
+
+    if (language === "html") {
+        preview.srcdoc = code;
+    } else if (language === "css") {
+        preview.srcdoc = "<!doctype html><html><head><style>" + code +
+            "</style></head><body><h1>CSS preview</h1><p>Change your CSS to see the result.</p><button>Example button</button></body></html>";
+    } else if (language === "javascript") {
+        preview.srcdoc = "<!doctype html><html><body style='font-family:sans-serif;padding:16px'>" +
+            "<h2>JavaScript output</h2><pre id='jsOutput'></pre><script>" +
+            "const output=document.getElementById('jsOutput');" +
+            "const originalLog=console.log;console.log=(...args)=>{output.textContent+=args.join(' ')+'\\n';originalLog(...args)};" +
+            "try {\n" + code + "\n} catch(error) { output.textContent += error.name + ': ' + error.message; }" +
+            "<\/script></body></html>";
+    }
+
+    status.textContent = "Code sent to the preview.";
+}
+
+function codeStudioSave() {
+    const code = document.getElementById("codeStudioEditor").value;
+    const filename = document.getElementById("codeStudioFilename").value.trim() || "my-code.txt";
+    const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.getElementById("codeStudioStatus").textContent = "File download started: " + filename;
+}
+
+// APP CONTEXT MENU, CUSTOM ICONS AND TASKBAR PINNING
+const desktopApps = {
+    explorer: { title: "File Explorer", icon: "assets/icons/file-explorer.svg" },
+    notepad: { title: "Notepad", icon: "assets/icons/notepad.svg" },
+    settings: { title: "Settings", icon: "assets/icons/settings.svg" },
+    browser: { title: "Microsoft Edge", icon: "assets/icons/edge.svg" },
+    recycleBin: { title: "Recycle Bin", icon: "assets/icons/recycle-bin.svg" },
+    codeStudio: { title: "Code Studio", icon: "assets/icons/code-studio.svg" },
+    suggestions: { title: "Suggestions", icon: "assets/icons/suggestions.svg" }
+};
+
+let selectedContextApp = null;
+
+function getPinnedApps() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("pinnedDesktopApps"));
+        return Array.isArray(saved)
+            ? saved.filter(id => desktopApps[id])
+            : ["explorer", "notepad", "settings"];
+    } catch (error) {
+        return ["explorer", "notepad", "settings"];
+    }
+}
+
+function getAppIcon(id) {
+    try {
+        const saved = JSON.parse(localStorage.getItem("customAppIcons") || "{}");
+        return saved[id] || desktopApps[id].icon;
+    } catch (error) {
+        return desktopApps[id].icon;
+    }
+}
+
+function applyCustomAppIcons() {
+    Object.keys(desktopApps).forEach(id => {
+        const custom = getAppIcon(id);
+        const desktopIcon = document.querySelector(
+            '.desktop-icon[data-app="' + id + '"] .app-logo'
+        );
+        if (desktopIcon) desktopIcon.src = custom;
+    });
+}
+
+function renderPinnedApps() {
+    const shelf = document.getElementById("taskbarPinnedApps");
+    if (!shelf) return;
+
+    shelf.innerHTML = "";
+
+    getPinnedApps().forEach(id => {
+        const button = document.createElement("button");
+        button.className = "taskbar-button";
+        button.dataset.app = id;
+        button.type = "button";
+        button.title = desktopApps[id].title;
+        button.addEventListener("click", () => openApp(id));
+        button.addEventListener("contextmenu", event => {
+            event.preventDefault();
+            showAppContextMenu(id, event.clientX, event.clientY);
+        });
+
+        const img = document.createElement("img");
+        img.className = "app-logo";
+        img.alt = "";
+        img.src = getAppIcon(id);
+        button.appendChild(img);
+        shelf.appendChild(button);
+    });
+}
+
+function showAppContextMenu(id, x, y) {
+    selectedContextApp = id;
+
+    const menu = document.getElementById("appContextMenu");
+    document.getElementById("appPinOption").textContent =
+        getPinnedApps().includes(id) ? "Unpin from taskbar" : "Pin to taskbar";
+
+    menu.style.left = Math.max(5, Math.min(x, window.innerWidth - 215)) + "px";
+    menu.style.top = Math.max(5, Math.min(y, window.innerHeight - 125)) + "px";
+    menu.classList.add("open");
+}
+
+function closeAppContextMenu() {
+    document.getElementById("appContextMenu").classList.remove("open");
+}
+
+function toggleAppPin() {
+    if (!selectedContextApp) return;
+
+    let pinned = getPinnedApps();
+    if (pinned.includes(selectedContextApp)) {
+        pinned = pinned.filter(id => id !== selectedContextApp);
+    } else {
+        pinned.push(selectedContextApp);
+    }
+
+    localStorage.setItem("pinnedDesktopApps", JSON.stringify(pinned));
+    renderPinnedApps();
+    closeAppContextMenu();
+}
+
+const appIconCollections = {
+    explorer: [
+        ["Original folder", "assets/icons/file-explorer.svg"],
+        ["Blue folder", "assets/icons/explorer-blue.svg"],
+        ["Modern folder", "assets/icons/explorer-modern.svg"]
+    ],
+    notepad: [
+        ["Original notepad", "assets/icons/notepad.svg"],
+        ["Dark notepad", "assets/icons/notepad-dark.svg"],
+        ["Simple notepad", "assets/icons/notepad-simple.svg"]
+    ],
+    settings: [
+        ["Original settings", "assets/icons/settings.svg"],
+        ["Dark settings", "assets/icons/settings-dark.svg"],
+        ["Light settings", "assets/icons/settings-light.svg"]
+    ],
+    calculator: [
+        ["Original calculator", "assets/icons/calculator.svg"],
+        ["Blue calculator", "assets/icons/calculator-blue.svg"],
+        ["Modern calculator", "assets/icons/calculator-modern.svg"]
+    ],
+    browser: [
+        ["Original Edge", "assets/icons/edge.svg"],
+        ["Edge wave", "assets/icons/edge-wave.svg"],
+        ["Edge orbit", "assets/icons/edge-orbit.svg"]
+    ],
+    recycleBin: [
+        ["Original Recycle Bin", "assets/icons/recycle-bin.svg"],
+        ["Full Recycle Bin", "assets/icons/recycle-bin-full.svg"],
+        ["Classic Recycle Bin", "assets/icons/recycle-bin-classic.svg"]
+    ],
+    codeStudio: [
+        ["Original Code Studio", "assets/icons/code-studio.svg"],
+        ["Blue Code Studio", "assets/icons/code-studio-blue.svg"],
+        ["Dark Code Studio", "assets/icons/code-studio-dark.svg"]
+    ],
+    suggestions: [
+        ["Original Suggestions", "assets/icons/suggestions.svg"]
+    ]
+};
+
+function chooseAppIcon() {
+    if (!selectedContextApp) return;
+
+    const id = selectedContextApp;
+    const collection = appIconCollections[id] || [];
+    const menu = document.getElementById("appContextMenu");
+    const picker = document.getElementById("builtInIconMenu");
+    const heading = document.getElementById("builtInIconHeading");
+    const choices = document.getElementById("builtInIconChoices");
+
+    heading.textContent = "Choose " + desktopApps[id].title + " icon";
+    choices.innerHTML = "";
+
+    collection.forEach(([label, path]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "app-icon-choice";
+
+        const img = document.createElement("img");
+        img.src = path;
+        img.alt = "";
+
+        const span = document.createElement("span");
+        span.textContent = label;
+
+        button.append(img, span);
+        button.addEventListener("click", () => chooseBuiltInAppIcon(path));
+        choices.appendChild(button);
+    });
+
+    picker.style.left = menu.style.left;
+    picker.style.top = menu.style.top;
+    closeAppContextMenu();
+    picker.classList.add("open");
+}
+
+function chooseBuiltInAppIcon(iconPath) {
+    if (!selectedContextApp) return;
+
+    let saved = {};
+    try {
+        saved = JSON.parse(localStorage.getItem("customAppIcons") || "{}");
+    } catch (error) {}
+
+    saved[selectedContextApp] = iconPath;
+    localStorage.setItem("customAppIcons", JSON.stringify(saved));
+
+    applyCustomAppIcons();
+    renderPinnedApps();
+    document.getElementById("builtInIconMenu").classList.remove("open");
+}
+
+function chooseCustomAppIcon() {
+    document.getElementById("builtInIconMenu").classList.remove("open");
+    document.getElementById("appIconFile").click();
+}
+
+function restoreAppIcon() {
+    if (!selectedContextApp) return;
+
+    let saved = {};
+    try {
+        saved = JSON.parse(localStorage.getItem("customAppIcons") || "{}");
+    } catch (error) {}
+
+    delete saved[selectedContextApp];
+    localStorage.setItem("customAppIcons", JSON.stringify(saved));
+
+    applyCustomAppIcons();
+    renderPinnedApps();
+    closeAppContextMenu();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const desktop = document.getElementById("desktop");
+    const fileInput = document.getElementById("appIconFile");
+
+    renderPinnedApps();
+    applyCustomAppIcons();
+
+    desktop.addEventListener("contextmenu", event => {
+        const icon = event.target.closest(".desktop-icon");
+        if (!icon) return;
+
+        const id = icon.dataset.app;
+        if (!desktopApps[id]) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        showAppContextMenu(id, event.clientX, event.clientY);
+    });
+
+    fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        if (!file || !selectedContextApp) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please choose an image file.");
+            fileInput.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const saved = JSON.parse(
+                    localStorage.getItem("customAppIcons") || "{}"
+                );
+                saved[selectedContextApp] = reader.result;
+                localStorage.setItem("customAppIcons", JSON.stringify(saved));
+                applyCustomAppIcons();
+                renderPinnedApps();
+            } catch (error) {
+                alert("That image could not be saved. Try a smaller image.");
+            }
+        };
+        reader.readAsDataURL(file);
+        fileInput.value = "";
+    });
+
+    document.addEventListener("click", event => {
+        if (!event.target.closest("#appContextMenu")) {
+            closeAppContextMenu();
+        }
+        if (
+            !event.target.closest("#builtInIconMenu") &&
+            !event.target.closest("#appContextMenu")
+        ) {
+            document.getElementById("builtInIconMenu").classList.remove("open");
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeAppContextMenu();
+            document.getElementById("builtInIconMenu").classList.remove("open");
+        }
+    });
+});
+
+// DESKTOP ICON DRAGGING
+document.addEventListener("DOMContentLoaded", () => {
+    const icons = document.querySelectorAll(".desktop-icon");
+    const desktop = document.getElementById("desktop");
+    if (!desktop || !icons.length) return;
+
+    const placedIcons = [];
+    const gridX = 95;
+    const gridY = 90;
+
+    function findFreeGridPosition(icon, desiredX, desiredY) {
+        const maxCol = Math.max(0, Math.floor(
+            (desktop.clientWidth - icon.offsetWidth) / gridX
+        ));
+        const maxRow = Math.max(0, Math.floor(
+            (desktop.clientHeight - icon.offsetHeight) / gridY
+        ));
+
+        let best = null;
+        let bestDistance = Infinity;
+
+        for (let row = 0; row <= maxRow; row++) {
+            for (let col = 0; col <= maxCol; col++) {
+                const x = col * gridX;
+                const y = row * gridY;
+
+                const occupied = placedIcons.some(other =>
+                    other !== icon &&
+                    other.offsetLeft === x &&
+                    other.offsetTop === y
+                );
+
+                if (occupied) continue;
+
+                const distance =
+                    (x - desiredX) ** 2 + (y - desiredY) ** 2;
+
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = { x, y };
+                }
+            }
+        }
+
+        return best || { x: 0, y: 0 };
+    }
+
+    icons.forEach((icon, index) => {
+        const key = "desktopIconPosition" + index;
+        let saved = null;
+
+        try {
+            saved = JSON.parse(localStorage.getItem(key));
+        } catch (error) {}
+
+        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+            icon.style.left = saved.x + "px";
+            icon.style.top = saved.y + "px";
+        } else {
+            icon.style.left = "0px";
+            icon.style.top = (index * 85) + "px";
+        }
+
+        const initialPosition = findFreeGridPosition(
+            icon, icon.offsetLeft, icon.offsetTop
+        );
+        icon.style.left = initialPosition.x + "px";
+        icon.style.top = initialPosition.y + "px";
+        placedIcons.push(icon);
+
+        let dragging = false;
+        let moved = false;
+        let startX = 0;
+        let startY = 0;
+        let originalX = 0;
+        let originalY = 0;
+
+        icon.addEventListener("pointerdown", event => {
+            if (event.button !== 0) return;
+            dragging = true;
+            moved = false;
+            startX = event.clientX;
+            startY = event.clientY;
+            originalX = icon.offsetLeft;
+            originalY = icon.offsetTop;
+            icon.setPointerCapture(event.pointerId);
+        });
+
+        icon.addEventListener("pointermove", event => {
+            if (!dragging) return;
+
+            const dx = event.clientX - startX;
+            const dy = event.clientY - startY;
+
+            if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+            if (!moved) return;
+
+            const maxX = Math.max(0, desktop.clientWidth - icon.offsetWidth);
+            const maxY = Math.max(0, desktop.clientHeight - icon.offsetHeight);
+
+            const x = Math.max(0, Math.min(maxX, originalX + dx));
+            const y = Math.max(0, Math.min(maxY, originalY + dy));
+
+            icon.style.left = x + "px";
+            icon.style.top = y + "px";
+        });
+
+        icon.addEventListener("pointerup", () => {
+            if (!dragging) return;
+            dragging = false;
+
+            if (moved) {
+                const snapped = findFreeGridPosition(
+                    icon, icon.offsetLeft, icon.offsetTop
+                );
+
+                icon.style.left = snapped.x + "px";
+                icon.style.top = snapped.y + "px";
+
+                try {
+                    localStorage.setItem(key, JSON.stringify(snapped));
+                } catch (error) {}
+            }
+        });
+
+        icon.addEventListener("click", event => {
+            if (moved) {
+                event.stopImmediatePropagation();
+                event.preventDefault();
+                moved = false;
+            }
+        }, true);
+    });
+});
+
+
+async function submitSuggestion(event) {
+    event.preventDefault();
+
+    const form = document.getElementById("suggestionsForm");
+    const title = document.getElementById("suggestionTitle").value.trim();
+    const category = document.getElementById("suggestionCategory").value;
+    const description = document.getElementById("suggestionDescription").value.trim();
+    const status = document.getElementById("suggestionStatus");
+    const button = form.querySelector('button[type="submit"]');
+
+    if (!title || !description) {
+        status.textContent = "Please complete all required fields.";
+        status.style.color = "#c0392b";
+        return;
+    }
+
+    const originalButtonText = button.innerHTML;
+    button.disabled = true;
+    button.textContent = "Sending...";
+    status.textContent = "Sending your suggestion...";
+    status.style.color = "#555";
+
+    try {
+        const response = await fetch("http://192.168.1.161:8767/suggestion", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, category, description })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "The suggestion could not be sent.");
+        }
+
+        status.textContent = "✓ Your suggestion has been emailed successfully!";
+        status.style.color = "#16833b";
+        form.reset();
+
+    } catch (error) {
+        status.textContent = error.message || "Could not connect to the email server. Please try again.";
+        status.style.color = "#c0392b";
+    } finally {
+        button.disabled = false;
+        button.innerHTML = originalButtonText;
+    }
+}
+
+</script>
+
+</body>
+</html>
