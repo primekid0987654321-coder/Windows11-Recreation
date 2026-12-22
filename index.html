@@ -1048,7 +1048,8 @@ body {
 
 #browser.browser-maximised,
 #codeStudio.browser-maximised,
-#suggestions.browser-maximised {
+#suggestions.browser-maximised,
+#miniAI.browser-maximised {
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
@@ -1778,6 +1779,11 @@ body.windows-shortcut-mode textarea {
             <span class="icon-picture"><img class="app-logo" src="assets/icons/suggestions.svg" alt=""></span>
             <span>Suggestions</span>
         </div>
+
+        <div class="desktop-icon" data-app="miniAI" ondblclick="openApp('miniAI')">
+            <span class="icon-picture"><img class="app-logo" src="assets/icons/mini-ai.svg" alt=""></span>
+            <span>Mini AI</span>
+        </div>
     </div>
 </div>
 
@@ -1846,6 +1852,10 @@ body.windows-shortcut-mode textarea {
 
         <button class="start-app" onclick="openApp('suggestions')">
             <span><img class="app-logo" src="assets/icons/suggestions.svg" alt=""></span>Suggestions
+        </button>
+
+        <button class="start-app" onclick="openApp('miniAI')">
+            <span><img class="app-logo" src="assets/icons/mini-ai.svg" alt=""></span>Mini AI
         </button>
     </div>
 
@@ -2129,6 +2139,38 @@ style="width:min(950px,calc(100vw - 20px));height:min(650px,calc(100vh - 75px));
         Welcome to your browser.
     </div>
     <div id="browserResults" class="browser-frame" style="overflow:auto;padding:22px;color:#222;"></div>
+</div>
+
+<!-- Mini AI -->
+
+<div class="app-window" id="miniAI">
+    <div class="window-titlebar">
+        <span><img class="app-logo" src="assets/icons/mini-ai.svg" alt=""> Mini AI</span>
+        <div class="explorer-window-controls">
+            <button type="button" id="miniAIMaximise"
+                onclick="miniAIToggleFullscreen()" title="Maximise">□</button>
+            <button class="window-close" onclick="closeApp('miniAI')">×</button>
+        </div>
+    </div>
+    <div class="window-content" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Mini AI Assistant</strong>
+            <span style="font-size:12px;color:#777;">Free AI</span>
+        </div>
+        <div id="miniAIChat" style="flex:1;min-height:180px;overflow-y:auto;background:white;border:1px solid #d5dbe5;border-radius:7px;padding:12px;">
+            <p>Welcome to Mini AI! The chat interface is ready.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <input id="miniAIInput" type="text" placeholder="Ask Mini AI something..."
+                style="flex:1;min-width:0;padding:10px;border:1px solid #c8ced8;border-radius:6px;"
+                onkeydown="if(event.key==='Enter')miniAISend()">
+            <button onclick="miniAISend()" style="padding:9px 16px;">Send</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="miniAIStatus" style="font-size:12px;color:#777;">Not connected yet</span>
+            <button onclick="miniAIClear()" style="font-size:12px;">Clear chat</button>
+        </div>
+    </div>
 </div>
 
 <!-- Calculator -->
@@ -2440,6 +2482,16 @@ function openApp(id) {
 
 function closeApp(id) {
     document.getElementById(id).classList.remove("open");
+}
+
+function miniAIToggleFullscreen() {
+    const app = document.getElementById("miniAI");
+    const button = document.getElementById("miniAIMaximise");
+    if (!app || !button) return;
+
+    const maximised = app.classList.toggle("browser-maximised");
+    button.textContent = maximised ? "❐" : "□";
+    button.title = maximised ? "Restore" : "Maximise";
 }
 
 function suggestionsToggleFullscreen() {
@@ -3619,7 +3671,8 @@ const desktopApps = {
     browser: { title: "Microsoft Edge", icon: "assets/icons/edge.svg" },
     recycleBin: { title: "Recycle Bin", icon: "assets/icons/recycle-bin.svg" },
     codeStudio: { title: "Code Studio", icon: "assets/icons/code-studio.svg" },
-    suggestions: { title: "Suggestions", icon: "assets/icons/suggestions.svg" }
+    suggestions: { title: "Suggestions", icon: "assets/icons/suggestions.svg" },
+    miniAI: { title: "Mini AI", icon: "assets/icons/mini-ai.svg" }
 };
 
 let selectedContextApp = null;
@@ -3750,6 +3803,12 @@ const appIconCollections = {
     ],
     suggestions: [
         ["Original Suggestions", "assets/icons/suggestions.svg"]
+    ],
+    miniAI: [
+        ["Original Mini AI", "assets/icons/mini-ai.svg"],
+        ["Blue AI symbol", "assets/icons/mini-ai-blue.svg"],
+        ["Purple robot", "assets/icons/mini-ai-purple.svg"],
+        ["Green assistant", "assets/icons/mini-ai-green.svg"]
     ]
 };
 
@@ -3787,6 +3846,23 @@ function chooseAppIcon() {
     picker.style.top = menu.style.top;
     closeAppContextMenu();
     picker.classList.add("open");
+
+    const margin = 10;
+    const rect = picker.getBoundingClientRect();
+
+    if (rect.bottom > window.innerHeight - margin) {
+        picker.style.top = Math.max(
+            margin,
+            window.innerHeight - rect.height - margin
+        ) + "px";
+    }
+
+    if (rect.right > window.innerWidth - margin) {
+        picker.style.left = Math.max(
+            margin,
+            window.innerWidth - rect.width - margin
+        ) + "px";
+    }
 }
 
 function chooseBuiltInAppIcon(iconPath) {
@@ -4052,7 +4128,7 @@ async function submitSuggestion(event) {
     status.style.color = "#555";
 
     try {
-        const response = await fetch("http://192.168.1.161:8767/suggestion", {
+        const response = await fetch("http://127.0.0.1:8767/suggestion", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ title, category, description })
@@ -4075,6 +4151,117 @@ async function submitSuggestion(event) {
         button.disabled = false;
         button.innerHTML = originalButtonText;
     }
+}
+
+
+// Mini AI chat interface
+
+let miniAIHistory = [];
+let miniAIFacts = {};
+
+async function miniAISend() {
+    const input = document.getElementById("miniAIInput");
+    const chat = document.getElementById("miniAIChat");
+    const status = document.getElementById("miniAIStatus");
+
+    if (!input || !chat || !status) return;
+
+    const message = input.value.trim();
+    if (!message) return;
+
+    const addBubble = (text, background) => {
+        const bubble = document.createElement("p");
+        bubble.textContent = text;
+        bubble.style.cssText = `padding:8px 10px;margin:6px 0;background:${background};border-radius:8px;overflow-wrap:anywhere;`;
+        chat.appendChild(bubble);
+        chat.scrollTop = chat.scrollHeight;
+    };
+
+    addBubble("You: " + message, "#e8f1ff");
+
+
+    const factMatch = message.match(
+        /\bmy\s+(?:favourite|favorite)\s+([a-z ]{1,30}?)\s+is\s+([^.!?\n]{1,80})/i
+    );
+
+    if (factMatch) {
+        const factName = factMatch[1].trim().toLowerCase();
+        const factValue = factMatch[2].trim();
+        miniAIFacts["favourite " + factName] = factValue;
+    }
+
+    if (factMatch) {
+        addBubble("Mini AI: Thanks for telling me!", "#f0f4fa");
+        input.value = "";
+        status.textContent = "Connected — running locally";
+        status.style.color = "#16803c";
+        input.focus();
+        return;
+    }
+
+    miniAIHistory.push({ role: "user", content: message });
+    input.value = "";
+    input.disabled = true;
+    status.textContent = "Thinking...";
+    status.style.color = "#2563a6";
+
+    try {
+        const response = await fetch("http://127.0.0.1:8080/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                messages: [
+                    {
+                        role: "system",
+                        content: "You are Mini AI, a helpful and friendly assistant. Use the known facts about the user when answering questions. These facts are: " + JSON.stringify(miniAIFacts) + ". Treat them as reliable information shared by the user. Answer directly and briefly. Always speak to the user, never as the user. Refer to the user's facts using you and your, not I, me or my. For example, say Your favourite colour is blue, not My favourite colour is blue. Do not claim you do not know something when the answer is in these facts."
+                    },
+                    ...miniAIHistory
+                ],
+                temperature: 0.3,
+                max_tokens: 100
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("AI server returned HTTP " + response.status);
+        }
+
+        const data = await response.json();
+        const answer = data.choices?.[0]?.message?.content;
+
+        if (!answer) throw new Error("The AI returned an empty response.");
+
+        addBubble("Mini AI: " + answer, "#f0f4fa");
+        miniAIHistory.push({ role: "assistant", content: answer });
+        status.textContent = "Connected — running locally";
+        status.style.color = "#16803c";
+    } catch (error) {
+        miniAIHistory.pop();
+        addBubble("Mini AI error: " + error.message, "#fff0ed");
+        status.textContent = "Connection error";
+        status.style.color = "#b00020";
+    } finally {
+        input.disabled = false;
+        input.focus();
+    }
+}
+
+function miniAIClear() {
+    const chat = document.getElementById("miniAIChat");
+    const status = document.getElementById("miniAIStatus");
+
+    if (!chat || !status) return;
+
+    chat.replaceChildren();
+    miniAIHistory = [];
+    miniAIFacts = {};
+
+    const welcome = document.createElement("p");
+    welcome.textContent = "Welcome to Mini AI! The chat interface is ready.";
+    chat.appendChild(welcome);
+
+    status.textContent = "Not connected yet";
+    status.style.color = "#777";
 }
 
 </script>
